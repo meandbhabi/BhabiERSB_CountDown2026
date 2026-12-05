@@ -168,36 +168,36 @@
   .expand { height: 260vh; position: relative; }
   .expand .stage {
     position: sticky; top: 0; height: 100vh; height: 100svh;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     overflow: hidden;
+    padding-top: 48px;
   }
+  /* Tall 4:5 card: wide enough to keep all four hands (they reach the clip's edges) */
   .expand .frame {
-    position: relative;
-    width: 100vw; height: 100vh; height: 100svh;
+    position: relative; flex: none;
+    width: min(calc(100vw - 32px), calc((100vh - 230px) * 0.8));
+    width: min(calc(100vw - 32px), calc((100svh - 230px) * 0.8));
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     background: #e9ddd0;
-    will-change: transform, border-radius;
-    transform: scale(.42);
-    border-radius: 60px;
+    will-change: transform;
+    transform: scale(.6);
+    border-radius: 36px;
     box-shadow: 0 40px 120px -40px rgba(42,29,23,.45);
   }
   .expand video {
-    width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%;
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 33%;
     opacity: 0; transition: opacity 1.2s ease;
   }
   .expand video.ready { opacity: 1; }
-  .expand .shade {
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(20,13,10,0) 40%, rgba(20,13,10,.65) 100%);
-    opacity: 0;
-  }
   .expand .caption {
-    position: absolute; left: 0; right: 0; bottom: 9vh;
-    text-align: center; color: #fff; padding: 0 16px;
+    flex: none; margin-top: 22px;
+    text-align: center; padding: 0 16px;
     opacity: 0; transform: translateY(30px);
   }
-  .expand .caption h2 { color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.25); }
-  .expand .caption p { margin-top: 14px; font-size: clamp(17px, 2vw, 22px); color: rgba(255,255,255,.85); font-weight: 500; }
+  .expand .caption h2 { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.08; }
+  .expand .caption h2 .serif { color: var(--rose); }
+  .expand .caption p { margin-top: 8px; font-size: clamp(15px, 1.6vw, 19px); color: var(--muted); font-weight: 500; }
   .expand .intro {
     position: absolute; top: 12vh; left: 0; right: 0; text-align: center; padding: 0 16px;
     pointer-events: none;
@@ -464,7 +464,7 @@
     .expand { height: auto; }
     .expand .stage { position: relative; height: 100vh; }
     .expand .frame { transform: none !important; border-radius: 0 !important; }
-    .expand .caption, .expand .shade { opacity: 1 !important; transform: none !important; }
+    .expand .caption { opacity: 1 !important; transform: none !important; }
     .statement .w { opacity: 1; }
   }
 </style>
@@ -511,15 +511,14 @@
       <p class="eyebrow">Hi from the inside</p>
     </div>
     <div class="frame" id="frame">
-      <video id="film" muted loop playsinline preload="none" aria-label="Mom cradling her belly as the baby moves">
+      <video id="film" muted loop playsinline preload="none" aria-label="Four hands making a heart around the belly as the baby moves">
         <source src="videos/belly.mp4" type="video/mp4">
       </video>
-      <div class="shade" id="shade"></div>
-      <div class="caption" id="caption">
-        <h2>Can you feel her?<br><span class="serif">She's almost here.</span></h2>
-        <p>Every little kick is a hello.</p>
-      </div>
       <button class="sound" id="sound" aria-label="Turn sound on">🔇</button>
+    </div>
+    <div class="caption" id="caption">
+      <h2>Can you feel her? <span class="serif">She's almost here.</span></h2>
+      <p>Every little kick is a hello.</p>
     </div>
   </div>
 </section>
@@ -866,7 +865,7 @@
 
   /* ---------- Scroll engine ---------- */
   const nav = $("nav"), bar = $("progress");
-  const expand = $("expand"), frame = $("frame"), caption = $("caption"), shade = $("shade"), intro = $("expandIntro");
+  const expand = $("expand"), frame = $("frame"), caption = $("caption"), intro = $("expandIntro");
   const parallaxEls = [...document.querySelectorAll("[data-parallax]")];
   const darkSections = [...document.querySelectorAll(".story, .ring-sec, footer")];
   const statement = $("statement");
@@ -891,16 +890,13 @@
     if (!reduced) {
       const grow = clamp(p / 0.55);
       const eased = 1 - Math.pow(1 - grow, 3);
-      frame.style.transform = `scale(${0.42 + 0.58 * eased})`;
-      frame.style.borderRadius = `${60 * (1 - eased)}px`;
+      frame.style.transform = `scale(${0.6 + 0.4 * eased})`;
       intro.style.opacity = 1 - clamp(grow * 2.5);
       intro.style.transform = `translateY(${-40 * grow}px)`;
       const cap = clamp((p - 0.55) / 0.25);
       caption.style.opacity = cap;
       caption.style.transform = `translateY(${30 * (1 - cap)}px)`;
-      shade.style.opacity = cap;
       soundBtn.style.opacity = cap;
-      if (er.top <= 48 && er.bottom > 48 && grow > 0.9) dark = true;
     }
     nav.classList.toggle("on-dark", dark);
 
