@@ -202,16 +202,31 @@
     position: absolute; top: 12vh; left: 0; right: 0; text-align: center; padding: 0 16px;
     pointer-events: none;
   }
-  .sound {
-    position: absolute; right: 20px; bottom: 20px; z-index: 2;
-    width: 44px; height: 44px; border-radius: 50%;
-    border: 0; cursor: pointer;
-    background: rgba(255,255,255,.22);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    color: #fff; font-size: 18px;
-    opacity: 0; transition: opacity .4s, background .2s;
+
+  /* ---------- Page-wide lullaby player ---------- */
+  .music {
+    position: fixed; left: 16px; bottom: 16px; z-index: 70;
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 44px; padding: 0 18px 0 14px;
+    border: 1px solid rgba(255,255,255,.7); border-radius: 980px;
+    background: rgba(255, 250, 244, 0.8);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 10px 30px -12px rgba(42,29,23,.35);
+    font: 500 14px var(--sans); color: var(--ink); letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: transform .2s var(--ease), box-shadow .3s;
   }
-  .sound:hover { background: rgba(255,255,255,.35); }
+  .music:hover { transform: translateY(-2px); box-shadow: 0 14px 36px -12px rgba(224,112,142,.5); }
+  .music:active { transform: scale(.96); }
+  .music:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+  .music .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .music .bars i { width: 3px; height: 4px; border-radius: 2px; background: var(--rose); }
+  .music.playing .bars i { animation: eq 1.1s ease-in-out infinite; }
+  .music.playing .bars i:nth-child(2) { animation-delay: -.35s; }
+  .music.playing .bars i:nth-child(3) { animation-delay: -.7s; }
+  @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+  .music-hint { margin-top: 10px; font-size: 13px; color: var(--muted); transition: opacity .6s; }
+  .music-hint.gone { opacity: 0; }
 
   /* ---------- Typography for sections ---------- */
   h2 {
@@ -501,6 +516,7 @@
     <p class="local" id="local"></p>
     <p class="arrived-msg"><span class="serif warm">Welcome to the world, baby girl.</span> 💗</p>
     <p class="scroll-cue">Scroll to meet our family <span>↓</span></p>
+    <p class="music-hint" id="musicHint">🎵 Tap anywhere to play a soft lullaby</p>
   </div>
 </header>
 
@@ -513,9 +529,7 @@
     <div class="frame" id="frame">
       <video id="film" muted loop playsinline preload="none" aria-label="Four hands making a heart around the belly as the baby moves">
         <source src="videos/belly.mp4" type="video/mp4">
-      </video>
-      <button class="sound" id="sound" aria-label="Turn sound on">🔇</button>
-    </div>
+      </video>    </div>
     <div class="caption" id="caption">
       <h2>Can you feel her? <span class="serif">She's almost here.</span></h2>
       <p>Every little kick is a hello.</p>
@@ -659,6 +673,11 @@
   <p class="sign">See you very soon, little one.</p>
   <small>Made with love for our girls · Manila, Philippines · December 2026</small>
 </footer>
+
+<button class="music" id="music" type="button" aria-pressed="false" aria-label="Lullaby music">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="musicLabel">Play lullaby</span>
+</button>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <img id="lbImg" alt="">
@@ -842,8 +861,10 @@
     touchX = null;
   });
 
-  /* ---------- Film: lazy load + sound toggle ---------- */
-  const film = $("film"), soundBtn = $("sound");
+  /* ---------- Film: lazy load (always silent) ---------- */
+  const film = $("film");
+  film.muted = true;
+  film.volume = 0;
   const filmIO = new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (e.isIntersecting) {
@@ -856,11 +877,174 @@
   }, { rootMargin: "200px 0px" });
   filmIO.observe($("expand"));
   film.addEventListener("canplay", () => film.classList.add("ready"), { once: true });
-  soundBtn.addEventListener("click", () => {
-    film.muted = !film.muted;
-    soundBtn.textContent = film.muted ? "🔇" : "🔊";
-    soundBtn.setAttribute("aria-label", film.muted ? "Turn sound on" : "Turn sound off");
-    if (!film.muted) film.play().catch(() => {});
+
+  /* ---------- Page-wide lullaby: an original music-box tune, synthesised live ---------- */
+  const Lullaby = (() => {
+    const BPM = 66, BEAT = 60 / BPM, BAR = BEAT * 3;   // gentle 3/4 waltz
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const CH = {
+      F: [53, 57, 60], Dm: [50, 53, 57], Bb: [46, 50, 53], C: [48, 52, 55],
+      Am: [45, 48, 52], Gm: [43, 46, 50]
+    };
+    // 16 bars in F major: [chord(s), melody as [midi, beats]]
+    const SONG = [
+      [["F"],       [[69, 2], [72, 1]]],
+      [["Dm"],      [[74, 1.5], [72, .5], [69, 1]]],
+      [["Bb"],      [[70, 2], [74, 1]]],
+      [["C"],       [[72, 3]]],
+      [["F"],       [[69, 2], [72, 1]]],
+      [["Am"],      [[76, 1.5], [74, .5], [72, 1]]],
+      [["Bb", "C"], [[74, 1], [70, 1], [67, 1]]],
+      [["F"],       [[65, 3]]],
+      [["Bb"],      [[74, 2], [77, 1]]],
+      [["F"],       [[72, 2], [69, 1]]],
+      [["Gm"],      [[70, 1.5], [69, .5], [67, 1]]],
+      [["C"],       [[67, 2], [72, 1]]],
+      [["Dm"],      [[77, 2], [74, 1]]],
+      [["Bb"],      [[74, 1.5], [72, .5], [70, 1]]],
+      [["C"],       [[69, 1], [70, 1], [67, 1]]],
+      [["F"],       [[65, 3]]],
+    ];
+
+    let ctx, master, dry, wet, timer, bar = 0, nextBarTime = 0, playing = false;
+
+    function makeReverb() {
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+      const conv = ctx.createConvolver();
+      conv.buffer = buf;
+      return conv;
+    }
+
+    function setup() {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = 0;
+      const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 3200;
+      dry = ctx.createGain(); dry.gain.value = 0.75;
+      wet = ctx.createGain(); wet.gain.value = 0.45;
+      const verb = makeReverb();
+      dry.connect(tone); wet.connect(verb); verb.connect(tone);
+      tone.connect(master); master.connect(ctx.destination);
+    }
+
+    // Music-box bell: sine + soft overtones, quick attack, long fade
+    function bell(m, t, vel, len = 2.4) {
+      [[1, 1], [2, 0.28], [3.01, 0.08]].forEach(([mult, amp]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = hz(m) * mult;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vel * amp, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len / mult);
+        o.connect(g); g.connect(dry); g.connect(wet);
+        o.start(t); o.stop(t + len / mult + 0.05);
+      });
+    }
+
+    // Warm pad underneath each chord
+    function pad(notes, t, dur) {
+      notes.forEach(m => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = hz(m); o.detune.value = (Math.random() - .5) * 8;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.022, t + dur * 0.35);
+        g.gain.linearRampToValueAtTime(0, t + dur + 0.4);
+        o.connect(g); g.connect(wet); g.connect(dry);
+        o.start(t); o.stop(t + dur + 0.5);
+      });
+    }
+
+    function scheduleBar(i, t) {
+      const [chords, melody] = SONG[i % SONG.length];
+      const half = chords.length > 1;
+      chords.forEach((name, k) => {
+        const notes = CH[name];
+        const start = t + (half ? k * BAR / 2 : 0);
+        pad(notes, start, half ? BAR / 2 : BAR);
+        const arp = [notes[0], notes[2], notes[1] + 12, notes[0] + 12, notes[1] + 12, notes[2]];
+        const steps = half ? 3 : 6;
+        for (let s = 0; s < steps; s++) bell(arp[s] + 12, start + s * BEAT / 2 + Math.random() * 0.012, 0.05, 1.8);
+      });
+      let beat = 0;
+      melody.forEach(([m, b]) => {
+        const at = t + beat * BEAT + Math.random() * 0.015;
+        bell(m + 12, at, 0.15, 3);
+        if (b >= 2) bell(m + 24, at + 0.02, 0.025, 2); // a little sparkle on long notes
+        beat += b;
+      });
+    }
+
+    function tick() {
+      while (nextBarTime < ctx.currentTime + 1.2) {
+        scheduleBar(bar++, nextBarTime);
+        nextBarTime += BAR;
+        if (bar % SONG.length === 0) nextBarTime += BEAT; // breathe between verses
+      }
+    }
+
+    function play() {
+      if (!ctx) setup();
+      if (ctx.state === "suspended") ctx.resume();
+      if (playing) return;
+      playing = true;
+      nextBarTime = ctx.currentTime + 0.15;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 2.5);
+      tick();
+      timer = setInterval(tick, 200);
+    }
+
+    function pause() {
+      if (!playing) return;
+      playing = false;
+      clearInterval(timer);
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(master.gain.value, now);
+      master.gain.linearRampToValueAtTime(0, now + 0.8);
+      setTimeout(() => { if (!playing) ctx.suspend(); }, 900);
+    }
+
+    return { play, pause, get playing() { return playing; } };
+  })();
+
+  const musicBtn = $("music"), musicLabel = $("musicLabel"), musicHint = $("musicHint");
+  const MUSIC_KEY = "littleOneMusicOff";
+  let musicOff = false;
+  try { musicOff = localStorage.getItem(MUSIC_KEY) === "1"; } catch (e) {}
+
+  function syncMusicUI() {
+    const on = Lullaby.playing;
+    musicBtn.classList.toggle("playing", on);
+    musicBtn.setAttribute("aria-pressed", String(on));
+    musicLabel.textContent = on ? "Lullaby on" : "Play lullaby";
+    if (on) musicHint.classList.add("gone");
+  }
+  musicBtn.addEventListener("click", () => {
+    if (Lullaby.playing) { Lullaby.pause(); musicOff = true; }
+    else { Lullaby.play(); musicOff = false; }
+    try { localStorage.setItem(MUSIC_KEY, musicOff ? "1" : "0"); } catch (e) {}
+    syncMusicUI();
+  });
+  // Browsers only allow sound after a tap, click or key press, so start on the first one
+  function firstGesture(e) {
+    removeEventListener("pointerup", firstGesture);
+    removeEventListener("keydown", firstGesture);
+    if (musicOff || (e.target.closest && e.target.closest("#music"))) return;
+    Lullaby.play(); syncMusicUI();
+  }
+  addEventListener("pointerup", firstGesture);
+  addEventListener("keydown", firstGesture);
+  // Quiet while the tab is hidden, back when it returns
+  let resumeOnShow = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && Lullaby.playing) { resumeOnShow = true; Lullaby.pause(); }
+    else if (!document.hidden && resumeOnShow) { resumeOnShow = false; Lullaby.play(); }
+    syncMusicUI();
   });
 
   /* ---------- Scroll engine ---------- */
@@ -896,7 +1080,6 @@
       const cap = clamp((p - 0.55) / 0.25);
       caption.style.opacity = cap;
       caption.style.transform = `translateY(${30 * (1 - cap)}px)`;
-      soundBtn.style.opacity = cap;
     }
     nav.classList.toggle("on-dark", dark);
 
