@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hello, Little One</title>
+<meta name="description" content="Counting down the moments until our second daughter arrives.">
+<meta name="theme-color" content="#fbf7f5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>">
+<style>
+  :root {
+    --bg: #fbf7f5;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --pink: #ff6fa3;
+    --rose: #ff9cbd;
+    --peach: #ffb38a;
+    --lilac: #b89cff;
+    --card: rgba(255, 255, 255, 0.72);
+    --hairline: rgba(0, 0, 0, 0.08);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+            "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    letter-spacing: -0.015em;
+  }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(251, 247, 245, 0.7);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--hairline);
+    font-size: 12px; color: var(--muted);
+  }
+  nav .inner {
+    width: min(980px, 92vw);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  nav .brand { font-weight: 600; color: var(--ink); font-size: 14px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; transition: color .2s; }
+  nav a:hover { color: var(--ink); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 110px 6vw 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+    filter: blur(90px); opacity: .45; z-index: -1;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .glow.a { background: var(--rose); top: -30vmax; left: -20vmax; }
+  .glow.b { background: var(--lilac); bottom: -35vmax; right: -25vmax; opacity: .3; animation-delay: -6s; }
+  .glow.c { background: var(--peach); top: 30%; left: 55%; width: 35vmax; height: 35vmax; opacity: .25; animation-delay: -12s; }
+  @keyframes drift {
+    to { transform: translate(6vmax, 4vmax) scale(1.08); }
+  }
+
+  .eyebrow {
+    font-size: clamp(15px, 1.6vw, 21px);
+    font-weight: 600;
+    color: var(--pink);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(52px, 10vw, 128px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .grad {
+    background: linear-gradient(100deg, var(--pink) 0%, var(--lilac) 55%, var(--peach) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    background-size: 200% auto;
+    animation: shimmer 8s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  .sub {
+    margin-top: 22px;
+    font-size: clamp(19px, 2.2vw, 28px);
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.3;
+    max-width: 720px;
+  }
+
+  /* ---------- Countdown ---------- */
+  .countdown {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 22px);
+    width: min(820px, 100%);
+  }
+  .tile {
+    background: var(--card);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 28px;
+    padding: clamp(18px, 3vw, 34px) 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 20px 50px -20px rgba(255, 111, 163, .35);
+  }
+  .num {
+    display: block;
+    font-size: clamp(40px, 7.5vw, 88px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .num.tick { animation: tick .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes tick {
+    0% { transform: translateY(-14%); opacity: .2; }
+    100% { transform: none; opacity: 1; }
+  }
+  .label {
+    display: block; margin-top: 10px;
+    font-size: clamp(11px, 1.2vw, 14px);
+    font-weight: 600; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .when {
+    margin-top: 34px;
+    font-size: 15px; color: var(--muted);
+  }
+  .when strong { color: var(--ink); font-weight: 600; }
+  .local { margin-top: 6px; font-size: 13px; color: #8e8e93; }
+
+  .scroll-cue {
+    margin-top: 54px;
+    font-size: 13px; color: var(--muted);
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  /* ---------- Sections ---------- */
+  section.block {
+    padding: clamp(90px, 14vw, 160px) 6vw;
+    text-align: center;
+  }
+  section.dark {
+    background: #000; color: #f5f5f7;
+  }
+  section.dark .sub { color: #a1a1a6; }
+  h2 {
+    font-size: clamp(40px, 7vw, 80px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* Progress ring */
+  .ring-wrap {
+    margin: 64px auto 0;
+    width: min(320px, 72vw); aspect-ratio: 1;
+    position: relative;
+  }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { stroke: rgba(255,255,255,.12); }
+  .ring-fg { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .ring-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-center .pct { font-size: clamp(34px, 7vw, 50px); font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .ring-center .cap { font-size: 14px; color: #a1a1a6; margin-top: 4px; }
+
+  /* Feature grid */
+  .grid {
+    margin: 64px auto 0;
+    width: min(980px, 100%);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    text-align: left;
+  }
+  .card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 36px 32px 40px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px -18px rgba(0,0,0,.18);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+  }
+  .card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 24px 60px -20px rgba(255,111,163,.4); }
+  .card .emoji { font-size: 44px; line-height: 1; }
+  .card h3 { margin-top: 22px; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+  .card p { margin-top: 10px; color: var(--muted); font-size: 17px; line-height: 1.45; letter-spacing: -0.01em; }
+
+  /* Sisters */
+  .sisters {
+    font-size: clamp(80px, 16vw, 180px);
+    margin-top: 40px;
+    display: flex; justify-content: center; gap: 0.15em;
+  }
+  .sisters span { display: inline-block; animation: float 4s ease-in-out infinite; }
+  .sisters span:nth-child(2) { animation-delay: -1.3s; }
+  .sisters span:nth-child(3) { animation-delay: -2.6s; }
+  @keyframes float { 50% { transform: translateY(-14px) rotate(-3deg); } }
+
+  /* Wishes */
+  .wish-form {
+    margin: 48px auto 0;
+    width: min(560px, 100%);
+    display: flex; gap: 10px;
+  }
+  .wish-form input {
+    flex: 1;
+    font: inherit; font-size: 17px;
+    padding: 16px 20px;
+    border-radius: 980px;
+    border: 1px solid var(--hairline);
+    background: #fff;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .wish-form input:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,111,163,.18); }
+  .btn {
+    font: inherit; font-size: 17px; font-weight: 500;
+    padding: 0 26px;
+    border: 0; border-radius: 980px;
+    background: var(--pink); color: #fff;
+    cursor: pointer;
+    transition: transform .15s, background .2s;
+  }
+  .btn:hover { background: #ff5591; }
+  .btn:active { transform: scale(.96); }
+  .wishes {
+    margin: 32px auto 0;
+    width: min(720px, 100%);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+  .wish {
+    background: #fff;
+    border-radius: 980px;
+    padding: 10px 18px;
+    font-size: 15px;
+    box-shadow: 0 6px 20px -10px rgba(0,0,0,.2);
+    animation: pop .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+  footer {
+    padding: 40px 6vw 60px;
+    text-align: center;
+    font-size: 12px; color: #8e8e93;
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: fixed; bottom: -40px; z-index: 0; pointer-events: none;
+    animation: rise linear forwards;
+    opacity: .7;
+  }
+  @keyframes rise {
+    to { transform: translateY(-115vh) translateX(var(--dx)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* Arrived state */
+  body.arrived .countdown, body.arrived .when, body.arrived .local { display: none; }
+  .arrived-msg { display: none; margin-top: 40px; font-size: clamp(22px, 3vw, 32px); font-weight: 600; }
+  body.arrived .arrived-msg { display: block; }
+
+  @media (max-width: 560px) {
+    nav a:not(:last-child) { display: none; }
+    .tile { border-radius: 20px; }
+    .wish-form { flex-direction: column; }
+    .btn { padding: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <span class="brand">🎀 Little One</span>
+    <div>
+      <a href="#countdown">Countdown</a>
+      <a href="#journey">Journey</a>
+      <a href="#wishes">Wishes</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="countdown">
+  <div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+
+  <p class="eyebrow">Coming this Tuesday</p>
+  <h1>Hello,<br><span class="grad">little one.</span></h1>
+  <p class="sub">Our second daughter. Our family's newest chapter.<br>Arriving very, very soon.</p>
+
+  <div class="countdown" role="timer" aria-live="polite">
+    <div class="tile"><span class="num" id="d">0</span><span class="label">Days</span></div>
+    <div class="tile"><span class="num" id="h">00</span><span class="label">Hours</span></div>
+    <div class="tile"><span class="num" id="m">00</span><span class="label">Minutes</span></div>
+    <div class="tile"><span class="num" id="s">00</span><span class="label">Seconds</span></div>
+  </div>
+
+  <p class="when"><strong>Tuesday, December 8, 2026</strong> · around 6:00 PM Manila time</p>
+  <p class="local" id="local"></p>
+
+  <p class="arrived-msg"><span class="grad">Welcome to the world, baby girl.</span> 💗</p>
+
+  <p class="scroll-cue">Scroll ↓</p>
+</header>
+
+<section class="block dark" id="journey">
+  <div class="reveal">
+    <p class="eyebrow">The final stretch</p>
+    <h2>Nine months.<br>Almost there.</h2>
+    <p class="sub" style="margin:22px auto 0">Every kick, every craving, every sleepless night has led to this week.</p>
+  </div>
+  <div class="ring-wrap reveal">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff6fa3"/>
+          <stop offset="60%" stop-color="#b89cff"/>
+          <stop offset="100%" stop-color="#ffb38a"/>
+        </linearGradient>
+      </defs>
+      <circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+      <circle class="ring-fg" id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="10"
+              stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+    </svg>
+    <div class="ring-center">
+      <span class="pct" id="pct">0%</span>
+      <span class="cap">of the journey complete</span>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="reveal">
+    <p class="eyebrow">Two is the magic number</p>
+    <h2>A big sister<br><span class="grad">is born, too.</span></h2>
+    <p class="sub" style="margin:22px auto 0">Best friend, partner in crime, lifelong teammate — all arriving together.</p>
+  </div>
+  <div class="sisters reveal" aria-hidden="true"><span>👧</span><span>💕</span><span>👶</span></div>
+
+  <div class="grid">
+    <div class="card reveal">
+      <div class="emoji">🍼</div>
+      <h3>Tiny fingers.</h3>
+      <p>Ten of them, holding on tight. Designed to steal hearts on first grip.</p>
+    </div>
+    <div class="card reveal">
+      <div class="emoji">🌙</div>
+      <h3>Sleepless nights.</h3>
+      <p>Redefined. Now with more cuddles, lullabies, and quiet 3 AM wonder.</p>
+    </div>
+    <div class="card reveal">
+      <div class="emoji">💗</div>
+      <h3>Infinite love.</h3>
+      <p>Love doesn't divide. It multiplies. Capacity: unlimited.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="wishes" style="background:#fff">
+  <div class="reveal">
+    <p class="eyebrow">Send some love</p>
+    <h2>Wishes for her.</h2>
+    <p class="sub" style="margin:22px auto 0">Leave a little note. Tap it and watch the hearts fly.</p>
+  </div>
+  <form class="wish-form reveal" id="wishForm">
+    <input id="wishInput" maxlength="80" placeholder="May she always be loved…" aria-label="Your wish" autocomplete="off">
+    <button class="btn" type="submit">Send 💌</button>
+  </form>
+  <div class="wishes" id="wishes-list"></div>
+</section>
+
+<footer>
+  Made with love for our girls. · Manila, Philippines · December 2026
+</footer>
+
+<script>
+  // Tuesday, Dec 8, 2026 — 6:00 PM Manila (UTC+8)
+  const TARGET = new Date("2026-12-08T18:00:00+08:00").getTime();
+  // Approximate start of pregnancy (40 weeks before due date) for the progress ring
+  const START = TARGET - 280 * 24 * 3600 * 1000;
+
+  const $ = id => document.getElementById(id);
+  const els = { d: $("d"), h: $("h"), m: $("m"), s: $("s") };
+  const pad = n => String(n).padStart(2, "0");
+  const circumference = 2 * Math.PI * 52;
+  let celebrated = false;
+
+  // Viewer's local time, if not in Manila
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz !== "Asia/Manila") {
+      const local = new Date(TARGET).toLocaleString(undefined, {
+        weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit"
+      });
+      $("local").textContent = "That's " + local + " where you are.";
+    }
+  } catch (e) {}
+
+  function set(el, val) {
+    if (el.textContent !== val) {
+      el.textContent = val;
+      el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
+    }
+  }
+
+  function update() {
+    const now = Date.now();
+    let diff = Math.max(0, TARGET - now);
+
+    const days = Math.floor(diff / 86400000);
+    const hrs  = Math.floor(diff / 3600000) % 24;
+    const mins = Math.floor(diff / 60000) % 60;
+    const secs = Math.floor(diff / 1000) % 60;
+
+    set(els.d, String(days));
+    set(els.h, pad(hrs));
+    set(els.m, pad(mins));
+    set(els.s, pad(secs));
+
+    const progress = Math.min(1, Math.max(0, (now - START) / (TARGET - START)));
+    $("ring").style.strokeDashoffset = circumference * (1 - progress);
+    $("pct").textContent = (progress * 100).toFixed(progress < 1 ? 2 : 0) + "%";
+
+    if (diff === 0 && !celebrated) {
+      celebrated = true;
+      document.body.classList.add("arrived");
+      document.querySelector(".eyebrow").textContent = "She's here";
+      document.title = "Welcome, baby girl 💗";
+      for (let i = 0; i < 60; i++) setTimeout(heart, i * 60);
+      setInterval(heart, 500);
+    }
+  }
+  update();
+  setInterval(update, 1000);
+
+  // Floating hearts
+  const HEARTS = ["💗", "💕", "🎀", "🩷", "✨", "🌸"];
+  function heart(x) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = document.createElement("span");
+    el.className = "heart";
+    el.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    el.style.left = (x ?? Math.random() * 100) + "vw";
+    el.style.fontSize = (16 + Math.random() * 22) + "px";
+    el.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+    el.style.setProperty("--rot", (Math.random() * 90 - 45) + "deg");
+    el.style.animationDuration = (7 + Math.random() * 6) + "s";
+    document.body.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+  setInterval(() => heart(), 2200);
+
+  // Scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // Wishes (saved on this device)
+  const KEY = "littleOneWishes";
+  const list = $("wishes-list");
+  const seed = ["Welcome, sweet girl 💗", "So much love waiting for you", "Big sister is ready!"];
+  let wishes;
+  try { wishes = JSON.parse(localStorage.getItem(KEY)) || seed; } catch (e) { wishes = seed; }
+
+  function addWish(text) {
+    const el = document.createElement("span");
+    el.className = "wish";
+    el.textContent = text;
+    el.style.cursor = "pointer";
+    el.addEventListener("click", ev => {
+      const x = ev.clientX / innerWidth * 100;
+      for (let i = 0; i < 8; i++) setTimeout(() => heart(x + (Math.random() * 10 - 5)), i * 80);
+    });
+    list.appendChild(el);
+  }
+  wishes.forEach(addWish);
+
+  $("wishForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("wishInput").value.trim();
+    if (!v) return;
+    wishes.push(v);
+    try { localStorage.setItem(KEY, JSON.stringify(wishes)); } catch (e) {}
+    addWish(v);
+    $("wishInput").value = "";
+    for (let i = 0; i < 10; i++) setTimeout(heart, i * 90);
+  });
+</script>
+</body>
+</html>
