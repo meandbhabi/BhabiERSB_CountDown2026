@@ -1154,7 +1154,7 @@
       .filter(w => w && w.text);
   } catch (e) { mine = []; }
   // Google Apps Script web-app URL (see apps-script/Code.gs). Empty = wishes stay on this device only.
-  const WISHES_API = "";
+  const WISHES_API = "https://script.google.com/macros/s/AKfycbxh2BP1hpuzJ90OsV6NuduspwVRfpIR_rLOFioKmhXURVR86iCkCOinz8EUo4EIoNXsnA/exec";
   let shared = null;      // wishes from the Google Sheet, newest first
   let sharedSig = "";
   const all = () => (WISHES_API ? (shared || []) : mine.slice().reverse()).concat(seed);   // newest first

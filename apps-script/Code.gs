@@ -1,19 +1,20 @@
 /**
  * Wishes for the "Hello, little one" countdown page.
  *
- * Paste this whole file into a Google Sheet's Extensions → Apps Script editor,
- * then Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
+ * Paste this whole file into a new Apps Script project (script.new), set
+ * SPREADSHEET_ID to your sheet's ID, then Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
  *
  * Every wish lands as a row in the "Wishes" tab: Time | Name | Wish | Show.
  * To hide a wish from the page, untick its "Show" box (or delete the row).
  */
 
+const SPREADSHEET_ID = "15tmW-w-XUPzLltQFu6yBEXsPfBpkYEOePXLtqOpklrc";   // "Wishes for Baby"
 const SHEET_NAME = "Wishes";
 const MAX_RETURN = 150;     // newest wishes sent to the page
 const MAX_PER_MINUTE = 30;  // simple flood guard for the whole site
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
@@ -34,6 +35,11 @@ function json_(obj) {
 function clean_(value, max) {
   const s = String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+// Run once from the editor to create the Wishes tab and approve access
+function setup() {
+  sheet_();
 }
 
 // GET → the visible wishes, newest first
