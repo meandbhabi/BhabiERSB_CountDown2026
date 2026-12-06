@@ -449,7 +449,10 @@
 
   /* ---------- Wishes ---------- */
   .wishes-sec .sub { margin: 20px auto 0; }
-  .wish-form { margin: 44px auto 0; width: min(560px, 100%); display: flex; gap: 10px; }
+  .wish-form { margin: 44px auto 0; width: min(600px, 100%); display: flex; flex-wrap: wrap; gap: 10px; }
+  .wish-form #nameInput { flex: 0 1 160px; min-width: 0; }
+  .wish-form #wishInput { flex: 1 1 200px; min-width: 0; }
+  .wish-form .btn { flex: 0 0 auto; }
   .wish-form input {
     flex: 1; font: inherit; font-size: 17px;
     padding: 16px 20px; border-radius: 980px;
@@ -465,13 +468,36 @@
   }
   .btn:hover { background: #d35d7d; }
   .btn:active { transform: scale(.96); }
-  .wishes { margin: 30px auto 0; width: min(720px, 100%); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .wish {
-    background: #fff; border-radius: 980px; padding: 10px 18px; font-size: 15px; cursor: pointer;
-    box-shadow: 0 6px 20px -10px rgba(42,29,23,.3);
-    animation: pop .5s cubic-bezier(.2,1.4,.4,1);
+  .wish-sent { min-height: 1.4em; margin-top: 14px; font-size: 15px; color: var(--rose); opacity: 0; transition: opacity .4s; }
+  .wish-sent.show { opacity: 1; }
+  /* Wishes ticker: cards drift right → left forever */
+  .ticker {
+    position: relative; margin: 34px calc(50% - 50vw) 0; width: 100vw; overflow: hidden; padding: 18px 0 30px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
-  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .ticker .track { display: flex; gap: 18px; width: max-content; padding-left: 18px; animation: ticker var(--dur, 40s) linear infinite; }
+  .ticker:hover .track, .ticker.held .track { animation-play-state: paused; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  .wish {
+    flex: none; width: 260px; text-align: left; cursor: pointer;
+    background: #fff; border-radius: 22px; padding: 22px 22px 18px;
+    box-shadow: 0 14px 34px -18px rgba(42,29,23,.35);
+    border: 1px solid rgba(224,112,142,.14);
+    transition: transform .25s ease;
+  }
+  .wish:nth-child(3n+2) { background: #fff6f1; }
+  .wish:nth-child(3n+3) { background: #fdf1f4; }
+  .wish:hover { transform: translateY(-4px) rotate(-.6deg); }
+  .wish .msg { font-family: var(--serif); font-size: 19px; line-height: 1.35; color: var(--ink); word-wrap: break-word; }
+  .wish .msg::before { content: "“"; color: var(--rose); }
+  .wish .msg::after { content: "”"; color: var(--rose); }
+  .wish .from { margin-top: 14px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--rose); }
+  .wish .from::before { content: "— "; }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker { overflow-x: auto; }
+    .ticker .track { animation: none; }
+  }
 
   footer {
     background: var(--night); color: var(--on-night-muted);
@@ -506,6 +532,8 @@
     nav a:not(:last-child) { display: none; }
     .tile { border-radius: 18px; }
     .wish-form { flex-direction: column; }
+    .wish-form #nameInput, .wish-form #wishInput, .wish-form .btn { flex: none; }
+    .wish { width: 230px; }
     .btn { padding: 14px; }
     .expand .frame { border-radius: 40px; }
     .sisters .pair { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -710,10 +738,14 @@
     <p class="sub">Leave a little note. Tap it and watch the hearts fly.</p>
   </div>
   <form class="wish-form reveal" id="wishForm">
-    <input id="wishInput" maxlength="80" placeholder="May she always be loved…" aria-label="Your wish" autocomplete="off">
+    <input id="nameInput" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name" required>
+    <input id="wishInput" maxlength="140" placeholder="May she always be loved…" aria-label="Your wish" autocomplete="off" required>
     <button class="btn" type="submit">Send 💌</button>
   </form>
-  <div class="wishes" id="wishes-list"></div>
+  <p class="wish-sent" id="wishSent" role="status" aria-live="polite"></p>
+  <div class="ticker" id="ticker" aria-label="Wishes from family and friends">
+    <div class="track" id="wishes-list"></div>
+  </div>
 </section>
 
 <footer>
@@ -1068,29 +1100,64 @@
 
   /* ---------- Wishes (saved on this device) ---------- */
   const KEY = "littleOneWishes";
-  const list = $("wishes-list");
-  const seed = ["Welcome, sweet girl 💗", "So much love waiting for you", "Big sister is ready!"];
-  let wishes;
-  try { wishes = JSON.parse(localStorage.getItem(KEY)) || seed; } catch (e) { wishes = seed; }
-  function addWish(text) {
-    const el = document.createElement("span");
+  const list = $("wishes-list"), ticker = $("ticker");
+  const seed = [
+    { name: "Mom & Dad", text: "Welcome, sweet girl. We have loved you from the very first heartbeat 💗" },
+    { name: "Big Sister", text: "I'm ready to share my toys and all my hugs!" },
+    { name: "The whole family", text: "So much love is waiting for you, little one." }
+  ];
+  let mine = [];
+  try {
+    mine = (JSON.parse(localStorage.getItem(KEY)) || [])
+      .map(w => typeof w === "string" ? { name: "A friend", text: w } : w)
+      .filter(w => w && w.text);
+  } catch (e) { mine = []; }
+  const all = () => mine.slice().reverse().concat(seed);   // newest first
+
+  function card(w, hidden) {
+    const el = document.createElement("figure");
     el.className = "wish";
-    el.textContent = text;
-    el.addEventListener("click", ev => {
-      const x = ev.clientX / innerWidth * 100;
-      for (let i = 0; i < 8; i++) setTimeout(() => heart(x + (Math.random() * 10 - 5)), i * 80);
-    });
-    list.appendChild(el);
+    if (hidden) el.setAttribute("aria-hidden", "true");
+    const msg = document.createElement("p"); msg.className = "msg"; msg.textContent = w.text;
+    const from = document.createElement("figcaption"); from.className = "from"; from.textContent = w.name || "A friend";
+    el.append(msg, from);
+    return el;
   }
-  wishes.forEach(addWish);
+  // Fill one "lap" until it is wider than the screen, then repeat it once so the -50% loop is seamless
+  function renderTicker() {
+    list.innerHTML = "";
+    const items = all();
+    items.forEach(w => list.appendChild(card(w)));
+    let guard = 0;
+    while (list.scrollWidth < innerWidth + 300 && guard++ < 20) items.forEach(w => list.appendChild(card(w, true)));
+    const lap = Array.from(list.children);
+    lap.forEach(el => { const c = el.cloneNode(true); c.setAttribute("aria-hidden", "true"); list.appendChild(c); });
+    list.style.setProperty("--dur", Math.max(20, list.scrollWidth / 2 / 45) + "s");   // ~45px per second
+    list.style.animation = "none"; void list.offsetWidth; list.style.animation = "";
+  }
+  list.addEventListener("click", ev => {
+    if (!ev.target.closest(".wish")) return;
+    const x = ev.clientX / innerWidth * 100;
+    for (let i = 0; i < 8; i++) setTimeout(() => heart(x + (Math.random() * 10 - 5)), i * 80);
+  });
+  ticker.addEventListener("touchstart", () => ticker.classList.add("held"), { passive: true });
+  ticker.addEventListener("touchend", () => ticker.classList.remove("held"));
+  let lastW = innerWidth;
+  addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 80) { lastW = innerWidth; renderTicker(); } });
+  renderTicker();
+
   $("wishForm").addEventListener("submit", e => {
     e.preventDefault();
-    const v = $("wishInput").value.trim();
-    if (!v) return;
-    wishes.push(v);
-    try { localStorage.setItem(KEY, JSON.stringify(wishes)); } catch (e) {}
-    addWish(v);
+    const name = $("nameInput").value.trim(), text = $("wishInput").value.trim();
+    if (!name || !text) return;
+    mine.push({ name, text });
+    try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
+    renderTicker();
     $("wishInput").value = "";
+    const sent = $("wishSent");
+    sent.textContent = `Thank you, ${name} 💌 Your wish is on its way.`;
+    sent.classList.add("show");
+    setTimeout(() => sent.classList.remove("show"), 4000);
     for (let i = 0; i < 10; i++) setTimeout(heart, i * 90);
   });
 </script>
