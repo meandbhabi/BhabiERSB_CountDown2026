@@ -1027,6 +1027,9 @@
     document.body.classList.add("opened");
     for (let i = 0; i < 18; i++) setTimeout(heart, i * 90);
     setTimeout(() => { welcome.hidden = true; }, 1300);
+    // After an automatic update reload, return to where the visitor was
+    const resumeY = +sessionStorage.getItem("littleOneResumeY");
+    if (resumeY) { sessionStorage.removeItem("littleOneResumeY"); scrollTo({ top: resumeY, behavior: "instant" }); }
   }
   welcome.addEventListener("click", openPage);
   welcome.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPage(); } });
@@ -1038,6 +1041,43 @@
     else if (!document.hidden && resumeOnShow) { resumeOnShow = false; Lullaby.play(); }
     syncMusicUI();
   });
+
+  /* ---------- Auto-refresh when a new version is published ----------
+     Every minute (and whenever the tab comes back into view) fetch a fresh copy
+     of this page; if it differs from the copy we started with, reload. */
+  const Updater = (() => {
+    const url = location.href.split("#")[0].split("?")[0];
+    const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33) ^ s.charCodeAt(i); return h >>> 0; };
+    let base = null, pending = false;
+    async function current() {
+      const r = await fetch(url + "?v=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      return hash(await r.text());
+    }
+    function busy() {   // don't yank the page from someone mid-wish
+      const a = document.activeElement;
+      return a && a.matches("input, textarea") && a.value.trim() !== "";
+    }
+    function reload() {
+      if (busy()) { pending = true; return; }
+      sessionStorage.setItem("littleOneResumeY", String(Math.round(scrollY)));
+      location.reload();
+    }
+    async function check() {
+      if (document.hidden) return;
+      try {
+        const h = await current();
+        if (base === null) base = h;
+        else if (h !== base) reload();
+      } catch (e) { /* offline or blip: try again next time */ }
+    }
+    check();
+    setInterval(check, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    document.addEventListener("focusout", () => { if (pending) setTimeout(() => { if (!busy()) reload(); }, 300); });
+    $("wishForm").addEventListener("submit", () => { if (pending) setTimeout(reload, 2500); });
+    return { check };
+  })();
 
   /* ---------- Scroll engine ---------- */
   const nav = $("nav"), bar = $("progress");
