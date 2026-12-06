@@ -740,6 +740,7 @@
   <form class="wish-form reveal" id="wishForm">
     <input id="nameInput" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name" required>
     <input id="wishInput" maxlength="140" placeholder="May she always be loved…" aria-label="Your wish" autocomplete="off" required>
+    <input id="wishWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="btn" type="submit">Send 💌</button>
   </form>
   <p class="wish-sent" id="wishSent" role="status" aria-live="polite"></p>
@@ -1152,7 +1153,11 @@
       .map(w => typeof w === "string" ? { name: "A friend", text: w } : w)
       .filter(w => w && w.text);
   } catch (e) { mine = []; }
-  const all = () => mine.slice().reverse().concat(seed);   // newest first
+  // Google Apps Script web-app URL (see apps-script/Code.gs). Empty = wishes stay on this device only.
+  const WISHES_API = "";
+  let shared = null;      // wishes from the Google Sheet, newest first
+  let sharedSig = "";
+  const all = () => (WISHES_API ? (shared || []) : mine.slice().reverse()).concat(seed);   // newest first
 
   function card(w, hidden) {
     const el = document.createElement("figure");
@@ -1186,18 +1191,57 @@
   addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 80) { lastW = innerWidth; renderTicker(); } });
   renderTicker();
 
-  $("wishForm").addEventListener("submit", e => {
+  // Pull everyone's wishes from the sheet now and every minute; redraw only if something changed
+  async function loadShared() {
+    if (!WISHES_API || document.hidden) return;
+    try {
+      const r = await fetch(WISHES_API + "?t=" + Date.now());
+      const d = await r.json();
+      if (!Array.isArray(d.wishes)) return;
+      const list2 = d.wishes.filter(w => w && w.text).map(w => ({ name: String(w.name || ""), text: String(w.text) }));
+      const sig = JSON.stringify(list2);
+      if (sig === sharedSig) return;
+      sharedSig = sig; shared = list2;
+      renderTicker();
+    } catch (e) { /* offline or blip: keep what we have */ }
+  }
+  loadShared();
+  setInterval(loadShared, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadShared(); });
+
+  const sent = $("wishSent");
+  function say(msg) {
+    sent.textContent = msg;
+    sent.classList.add("show");
+    clearTimeout(say.t); say.t = setTimeout(() => sent.classList.remove("show"), 5000);
+  }
+  $("wishForm").addEventListener("submit", async e => {
     e.preventDefault();
     const name = $("nameInput").value.trim(), text = $("wishInput").value.trim();
     if (!name || !text) return;
-    mine.push({ name, text });
-    try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
+    const w = { name, text };
+    const btn = $("wishForm").querySelector("button");
+    if (WISHES_API) {
+      btn.disabled = true; say("Sending your wish…");
+      let ok = false;
+      try {
+        const r = await fetch(WISHES_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },   // simple request: no CORS preflight
+          body: JSON.stringify({ name, text, website: $("wishWebsite").value })
+        });
+        ok = !!(await r.json()).ok;
+      } catch (err) { ok = false; }
+      btn.disabled = false;
+      if (!ok) { say("Sorry, that didn't send. Please try again in a moment."); return; }
+      shared = [w].concat(shared || []); sharedSig = "";   // show it now; next sync confirms
+    } else {
+      mine.push(w);
+      try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (err) {}
+    }
     renderTicker();
     $("wishInput").value = "";
-    const sent = $("wishSent");
-    sent.textContent = `Thank you, ${name} 💌 Your wish is on its way.`;
-    sent.classList.add("show");
-    setTimeout(() => sent.classList.remove("show"), 4000);
+    say(`Thank you, ${name} 💌 Your wish is on its way.`);
     for (let i = 0; i < 10; i++) setTimeout(heart, i * 90);
   });
 </script>
