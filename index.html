@@ -422,6 +422,66 @@
   .falls button:hover img { transform: scale(1.04); }
   .falls img.lazy { opacity: 0; }
 
+  /* ---------- Share a memory ---------- */
+  [hidden] { display: none !important; }
+  .share-sec { background: linear-gradient(180deg, var(--paper), var(--cream)); }
+  .share-wrap {
+    margin: 56px auto 0; width: min(900px, 100%);
+    display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: stretch; text-align: left;
+  }
+  .share-card, .qr-card {
+    background: #fff; border-radius: 28px; padding: 24px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 50px -28px rgba(42,29,23,.35);
+  }
+  .share-card { display: flex; flex-direction: column; gap: 12px; position: relative; }
+  .drop {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 200px; border-radius: 20px; overflow: hidden; cursor: pointer;
+    border: 2px dashed rgba(224,112,142,.45); background: #fff8f5; transition: border-color .2s, background .2s;
+  }
+  .drop:hover, .drop.over { border-color: var(--rose); background: #fff1ee; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop img { width: 100%; max-height: 340px; object-fit: contain; display: block; background: #fbf5ee; }
+  .drop-hint { text-align: center; color: var(--muted); font-size: 16px; pointer-events: none; padding: 20px; }
+  .drop-hint .big { display: block; font-size: 42px; margin-bottom: 8px; }
+  .drop-hint small { display: block; margin-top: 4px; font-size: 13px; }
+  .drop .change { position: absolute; right: 10px; bottom: 10px; background: rgba(42,29,23,.7); color: #fff; font-size: 13px; padding: 6px 12px; border-radius: 980px; pointer-events: none; }
+  .share-card input:not([type=file]), .share-card textarea {
+    font: inherit; font-size: 16px; padding: 14px 18px; border-radius: 16px;
+    border: 1px solid var(--hairline); background: #fff; color: var(--ink); outline: none; resize: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .share-card input:focus, .share-card textarea:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(224,112,142,.18); }
+  .share-card .btn { padding: 15px 26px; }
+  .share-card .btn:disabled { opacity: .6; cursor: wait; }
+  .share-card .wish-sent { margin: 0; text-align: center; }
+  .qr-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  .qr-card img { width: 170px; height: 170px; border-radius: 12px; }
+  .qr-card p { font-size: 15px; color: var(--muted); line-height: 1.45; }
+  .qr-card strong { color: var(--ink); }
+  .qr-card a { font-size: 13px; color: var(--rose); font-weight: 600; text-decoration: none; }
+  .memories { margin: 70px auto 0; width: min(1180px, 100%); columns: 3 280px; column-gap: 22px; text-align: left; }
+  .memory {
+    all: unset; box-sizing: border-box; display: block; width: 100%; break-inside: avoid; margin: 0 0 22px; cursor: zoom-in;
+    background: #fff; padding: 12px 12px 18px; border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 20px 44px -26px rgba(42,29,23,.45);
+    transform: rotate(var(--tilt, 0deg)); transition: transform .4s var(--ease), box-shadow .4s;
+    animation: pop .6s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .memory:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 28px 60px -26px rgba(224,112,142,.5); }
+  .memory:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+  .memory img { width: 100%; height: auto; display: block; border-radius: 2px; background: #f3e9df; }
+  .memory .msg { margin-top: 14px; padding: 0 4px; font-family: var(--serif); font-size: 18px; line-height: 1.35; color: var(--ink); }
+  .memory .from { margin-top: 8px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--rose); }
+  .memory .from::before { content: "— "; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .memories-empty { margin-top: 50px; }
+  @media (max-width: 720px) {
+    .share-wrap { grid-template-columns: 1fr; }
+    .qr-card { flex-direction: row; text-align: left; padding: 18px; }
+    .qr-card img { width: 96px; height: 96px; flex: none; }
+  }
+
   /* Lightbox */
   .lightbox {
     position: fixed; inset: 0; z-index: 100;
@@ -443,6 +503,10 @@
     transition: background .2s;
   }
   .lb-btn:hover { background: rgba(255,255,255,.25); }
+  .lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .lb-cap { margin-top: 16px; max-width: min(620px, calc(100vw - 32px)); text-align: center; color: rgba(255,247,240,.92); font-family: var(--serif); font-size: 19px; line-height: 1.4; }
+  .lb-cap small { display: block; margin-top: 6px; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--blush); }
+  .lightbox.has-cap img { max-height: calc(100vh - 210px); }
   .lb-close { top: 18px; right: 18px; }
   .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
   .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
@@ -570,6 +634,7 @@
       <a href="#countdown">Countdown</a>
       <a href="#story">Our story</a>
       <a href="#moments">Moments</a>
+      <a href="#share">Share</a>
       <a href="#wishes">Wishes</a>
     </div>
   </div>
@@ -730,6 +795,39 @@
   <div class="falls" id="falls"></div>
 </section>
 
+<!-- ===== Share a memory ===== -->
+<section class="pad share-sec center" id="share">
+  <div class="reveal">
+    <p class="eyebrow">From everyone who loves her</p>
+    <h2>Share a <span class="serif">memory.</span></h2>
+    <p class="sub" style="margin:22px auto 0">Add a photo and a few words: a moment with our family, a bump picture, anything that made you smile.</p>
+  </div>
+  <div class="share-wrap reveal">
+    <form class="share-card" id="shareForm" novalidate>
+      <label class="drop" id="drop">
+        <input type="file" id="photoInput" accept="image/*" aria-label="Choose a photo">
+        <img id="photoPreview" alt="Your chosen photo" hidden>
+        <span class="drop-hint" id="dropHint"><span class="big" aria-hidden="true">📷</span>Tap to add a photo<small>from your gallery or camera</small></span>
+        <span class="change" id="dropChange" hidden>Change photo</span>
+      </label>
+      <input id="shareName" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name">
+      <textarea id="shareMsg" maxlength="140" rows="2" placeholder="Say something sweet (optional)" aria-label="Your message"></textarea>
+      <input id="shareWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button class="btn" type="submit" id="shareBtn">Share memory 📸</button>
+      <p class="wish-sent" id="shareStatus" role="status" aria-live="polite"></p>
+    </form>
+    <aside class="qr-card">
+      <img src="images/share-qr.svg" width="170" height="170" alt="QR code that opens this Share a memory section">
+      <div>
+        <p><strong>Photo on your phone?</strong> Scan this with your phone's camera to share it from there.</p>
+        <p style="margin-top:8px"><a href="images/share-qr.png" download="share-a-memory-qr.png">Save QR to print or send</a></p>
+      </div>
+    </aside>
+  </div>
+  <div class="memories" id="memories" aria-label="Memories shared by family and friends"></div>
+  <p class="sub memories-empty" id="memEmpty">Be the first to share a memory 💗</p>
+</section>
+
 <!-- ===== Wishes ===== -->
 <section class="pad wishes-sec center" id="wishes">
   <div class="reveal">
@@ -767,7 +865,10 @@
 </button>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-  <img id="lbImg" alt="">
+  <figure>
+    <img id="lbImg" alt="">
+    <figcaption class="lb-cap" id="lbCap" hidden></figcaption>
+  </figure>
   <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
   <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
   <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">›</button>
@@ -914,20 +1015,30 @@
     img.addEventListener("load", shown, { once: true });
     img.addEventListener("error", shown, { once: true });
     b.appendChild(img);
-    b.addEventListener("click", () => openLB(i));
+    b.addEventListener("click", () => openLB(GALLERY, i));
     cols[i % visibleCols].appendChild(b);
   });
+  const GALLERY = PHOTOS.map(([name, , , alt]) => ({ src: `images/${name}.jpg`, alt }));
 
-  /* ---------- Lightbox ---------- */
-  const lb = $("lightbox"), lbImg = $("lbImg");
-  let lbIndex = 0, lastFocus = null;
+  /* ---------- Lightbox (shared by the gallery and the memories wall) ---------- */
+  const lb = $("lightbox"), lbImg = $("lbImg"), lbCap = $("lbCap");
+  let lbSet = GALLERY, lbIndex = 0, lastFocus = null;
   function showLB(i) {
-    lbIndex = (i + PHOTOS.length) % PHOTOS.length;
-    const [name, , , alt] = PHOTOS[lbIndex];
-    lbImg.src = `images/${name}.jpg`;
-    lbImg.alt = alt;
+    lbIndex = (i + lbSet.length) % lbSet.length;
+    const item = lbSet[lbIndex];
+    lbImg.src = item.full || item.src;
+    lbImg.alt = item.alt;
+    lbCap.textContent = "";
+    if (item.text || item.name) {
+      if (item.text) lbCap.append(item.text);
+      if (item.name) { const s = document.createElement("small"); s.textContent = "— " + item.name; lbCap.append(s); }
+    }
+    lbCap.hidden = !lbCap.textContent;
+    lb.classList.toggle("has-cap", !lbCap.hidden);
+    const many = lbSet.length > 1;
+    $("lbPrev").hidden = $("lbNext").hidden = !many;
   }
-  function openLB(i) { lastFocus = document.activeElement; showLB(i); lb.classList.add("open"); $("lbClose").focus(); }
+  function openLB(set, i) { lbSet = set; lastFocus = document.activeElement; showLB(i); lb.classList.add("open"); $("lbClose").focus(); }
   function closeLB() { lb.classList.remove("open"); if (lastFocus) lastFocus.focus(); }
   $("lbClose").onclick = closeLB;
   $("lbPrev").onclick = e => { e.stopPropagation(); showLB(lbIndex - 1); };
@@ -1031,6 +1142,11 @@
     // After an automatic update reload, return to where the visitor was
     const resumeY = +sessionStorage.getItem("littleOneResumeY");
     if (resumeY) { sessionStorage.removeItem("littleOneResumeY"); scrollTo({ top: resumeY, behavior: "instant" }); }
+    // Opened from a link such as the QR code (…/#share): go straight to that section
+    else if (location.hash.length > 1) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: "instant", block: "start" }), 60);
+    }
   }
   welcome.addEventListener("click", openPage);
   welcome.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPage(); } });
@@ -1197,6 +1313,7 @@
     try {
       const r = await fetch(WISHES_API + "?t=" + Date.now());
       const d = await r.json();
+      if (Array.isArray(d.photos)) Memories.update(d.photos);
       if (!Array.isArray(d.wishes)) return;
       const list2 = d.wishes.filter(w => w && w.text).map(w => ({ name: String(w.name || ""), text: String(w.text) }));
       const sig = JSON.stringify(list2);
@@ -1243,6 +1360,135 @@
     $("wishInput").value = "";
     say(`Thank you, ${name} 💌 Your wish is on its way.`);
     for (let i = 0; i < 10; i++) setTimeout(heart, i * 90);
+  });
+
+  /* ---------- Share a memory: photo uploads + the memories wall ---------- */
+  const NAME_KEY = "littleOneName";
+  try {
+    const savedName = localStorage.getItem(NAME_KEY) || "";
+    if (savedName) { $("shareName").value = savedName; if (!$("nameInput").value) $("nameInput").value = savedName; }
+  } catch (e) {}
+  const rememberName = n => { try { localStorage.setItem(NAME_KEY, n); } catch (e) {} };
+  $("wishForm").addEventListener("submit", () => rememberName($("nameInput").value.trim()));
+
+  const Memories = (() => {
+    const wall = $("memories"), empty = $("memEmpty");
+    const driveImg = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+    let items = [], sig = "";
+    function render() {
+      wall.innerHTML = "";
+      empty.hidden = items.length > 0;
+      wall.style.maxWidth = items.length && items.length < 3 ? items.length * 340 + "px" : "";
+      const set = items.map(p => ({ src: p.src || driveImg(p.id, 900), full: p.full || driveImg(p.id, 2000),
+        alt: p.text ? `Photo from ${p.name}: ${p.text}` : `Photo from ${p.name}`, text: p.text, name: p.name }));
+      items.forEach((p, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "memory";
+        b.style.setProperty("--tilt", (((i * 37) % 7) - 3) * 0.45 + "deg");
+        b.style.animationDelay = Math.min(i, 8) * 60 + "ms";
+        b.setAttribute("aria-label", "View " + set[i].alt);
+        const img = new Image();
+        if (p.w && p.h) { img.width = p.w; img.height = p.h; }
+        img.src = set[i].src; img.alt = set[i].alt; img.loading = "lazy"; img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        b.appendChild(img);
+        if (p.text) { const m = document.createElement("p"); m.className = "msg"; m.textContent = p.text; b.appendChild(m); }
+        const f = document.createElement("p"); f.className = "from"; f.textContent = p.name || "A friend"; b.appendChild(f);
+        b.addEventListener("click", () => openLB(set, i));
+        wall.appendChild(b);
+      });
+    }
+    function update(list) {
+      const clean = list
+        .filter(p => p && /^[\w-]{10,}$/.test(String(p.id)))
+        .map(p => ({ id: String(p.id), name: String(p.name || ""), text: String(p.text || ""), w: +p.w || 0, h: +p.h || 0 }));
+      const s = JSON.stringify(clean);
+      if (s === sig) return;
+      sig = s; items = clean; render();
+    }
+    function addLocal(p) { items = [p].concat(items); sig = ""; render(); }
+    render();
+    return { update, addLocal };
+  })();
+
+  // Shrink the photo in the browser before sending (long edge 1600px, JPEG)
+  function shrinkPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1600, k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve({ dataUrl: c.toDataURL("image/jpeg", 0.85), w, h });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("unreadable")); };
+      img.src = url;
+    });
+  }
+
+  const shareStatus = $("shareStatus");
+  function shareSay(msg, stay) {
+    shareStatus.textContent = msg;
+    shareStatus.classList.add("show");
+    clearTimeout(shareSay.t);
+    if (!stay) shareSay.t = setTimeout(() => shareStatus.classList.remove("show"), 6000);
+  }
+  let picked = null;   // { dataUrl, w, h }
+  const drop = $("drop"), photoInput = $("photoInput"), preview = $("photoPreview");
+  ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, () => drop.classList.add("over")));
+  ["dragleave", "drop"].forEach(t => drop.addEventListener(t, () => drop.classList.remove("over")));
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name)) { shareSay("Please choose a photo."); return; }
+    shareSay("Preparing your photo…", true);
+    try {
+      picked = await shrinkPhoto(file);
+      preview.src = picked.dataUrl; preview.hidden = false;
+      $("dropHint").hidden = true; $("dropChange").hidden = false;
+      shareStatus.classList.remove("show");
+    } catch (e) {
+      picked = null;
+      shareSay("Sorry, we couldn't open that photo. Please try a JPG or PNG.");
+    }
+  });
+
+  $("shareForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("shareName").value.trim(), text = $("shareMsg").value.trim();
+    if (!picked) { shareSay("Please add a photo first 📷"); return; }
+    if (!name) { shareSay("Please add your name so we know who it's from."); $("shareName").focus(); return; }
+    if (!WISHES_API) { shareSay("Photo sharing isn't switched on yet."); return; }
+    const btn = $("shareBtn");
+    btn.disabled = true; shareSay("Sending your memory… this can take a few seconds.", true);
+    let res = null;
+    try {
+      const r = await fetch(WISHES_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: "photo", name, text, image: picked.dataUrl, w: picked.w, h: picked.h, website: $("shareWebsite").value })
+      });
+      res = await r.json();
+    } catch (err) { res = null; }
+    btn.disabled = false;
+    if (!res || !res.ok) {
+      shareSay(res && res.error === "busy" ? "Lots of love arriving right now! Please try again in a minute."
+             : "Sorry, that didn't send. Please try again in a moment.");
+      return;
+    }
+    rememberName(name);
+    if (!res.pending) Memories.addLocal({ id: res.id, name, text, w: picked.w, h: picked.h, src: picked.dataUrl, full: picked.dataUrl });
+    shareSay(res.pending ? `Thank you, ${name} 💗 Your memory will appear once the family has seen it.`
+                         : `Thank you, ${name} 💗 Your memory is now on the page.`);
+    picked = null; photoInput.value = ""; $("shareMsg").value = "";
+    preview.hidden = true; preview.removeAttribute("src"); $("dropHint").hidden = false; $("dropChange").hidden = true;
+    for (let i = 0; i < 14; i++) setTimeout(heart, i * 80);
   });
 </script>
 </body>
