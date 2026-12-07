@@ -400,16 +400,34 @@
 
   /* ---------- Moments wall: our photos, shared polaroids and notes drifting by ---------- */
   .gallery { background: var(--paper); overflow: hidden; --ph: clamp(170px, 21vw, 270px); --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive; }
-  .wall {
-    margin: 56px calc(50% - 50vw) 0; width: 100vw; display: grid; gap: clamp(4px, 1vw, 12px);
+  .wall { margin: 56px calc(50% - 50vw) 0; width: 100vw; display: grid; gap: clamp(4px, 1vw, 12px); }
+  .row { position: relative; min-width: 0; }
+  /* Each row is a real horizontal scroller: it drifts on its own (script below) and can be swiped, dragged or scrolled */
+  .lane {
+    overflow-x: auto; overflow-y: hidden; padding: 30px 0 26px;
+    scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
-  .lane { overflow: hidden; padding: 30px 0 26px; }
-  .lane .track { display: flex; align-items: center; gap: clamp(22px, 2.6vw, 34px); width: max-content; padding-left: 17px; animation: drift var(--dur, 60s) linear infinite; }
-  .lane:nth-child(2) .track { animation-direction: reverse; }
-  .lane:hover .track, .lane.held .track, .lane:focus-within .track { animation-play-state: paused; }
-  @keyframes drift { to { transform: translateX(-50%); } }
+  .lane::-webkit-scrollbar { display: none; }
+  .lane.dragging { cursor: grabbing; }
+  .lane.dragging .track { pointer-events: none; }
+  .lane .track { display: flex; align-items: center; gap: clamp(22px, 2.6vw, 34px); width: max-content; padding: 0 17px; user-select: none; -webkit-user-select: none; }
+  .lane img { -webkit-user-drag: none; }
+  .row .arrow {
+    position: absolute; top: 50%; z-index: 2; width: 46px; height: 46px; margin-top: -23px;
+    border: 0; border-radius: 50%; cursor: pointer; font-size: 24px; line-height: 1; color: var(--ink);
+    background: rgba(255,255,255,.88); box-shadow: 0 8px 24px -10px rgba(42,29,23,.45);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    opacity: 0; transition: opacity .25s, transform .15s;
+  }
+  .row .arrow.prev { left: max(14px, 2vw); }
+  .row .arrow.next { right: max(14px, 2vw); }
+  .row:hover .arrow, .row .arrow:focus-visible { opacity: 1; }
+  .row .arrow:active { transform: scale(.92); }
+  .row .arrow:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+  .wall-hint { margin-top: 6px; font-size: 14px; color: var(--muted); }
+  @media (hover: none) { .row .arrow { display: none; } }
   .pola, .stick { flex: none; position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform .35s var(--ease), box-shadow .35s; }
   .pola {
     all: unset; box-sizing: border-box; display: block; flex: none; width: min-content; cursor: zoom-in;
@@ -428,7 +446,7 @@
     box-shadow: 0 1px 2px rgba(0,0,0,.06);
   }
   .stick {
-    width: calc(var(--ph) * .88); min-height: calc(var(--ph) * .78); margin: 0; cursor: pointer;
+    width: max(200px, calc(var(--ph) * .88)); min-height: calc(var(--ph) * .78); margin: 0; cursor: pointer;
     display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: left;
     padding: 30px 20px 20px; background: var(--c, #fff3c4); border-radius: 2px 2px 18px 2px;
     box-shadow: 0 2px 3px rgba(0,0,0,.04), 0 20px 30px -20px rgba(42,29,23,.55);
@@ -440,7 +458,6 @@
   }
   .pola:hover, .stick:hover { transform: rotate(0deg) translateY(-6px) scale(1.03); z-index: 1; }
   .pola:focus-visible, .stick:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { .lane { overflow-x: auto; } .lane .track { animation: none; } }
 
   /* ---------- Share a memory ---------- */
   [hidden] { display: none !important; }
@@ -749,9 +766,18 @@
     <p class="sub" style="margin:22px auto 0">Our photos and every bit of love sent her way, pinned up in one place. Tap a photo to see it up close.</p>
   </div>
   <div class="wall" id="wall" aria-label="Photos and notes for the baby">
-    <div class="lane"><div class="track"></div></div>
-    <div class="lane"><div class="track"></div></div>
+    <div class="row">
+      <div class="lane"><div class="track"></div></div>
+      <button class="arrow prev" type="button" aria-label="Scroll this row back">‹</button>
+      <button class="arrow next" type="button" aria-label="Scroll this row forward">›</button>
+    </div>
+    <div class="row">
+      <div class="lane"><div class="track"></div></div>
+      <button class="arrow prev" type="button" aria-label="Scroll this row back">‹</button>
+      <button class="arrow next" type="button" aria-label="Scroll this row forward">›</button>
+    </div>
   </div>
+  <p class="wall-hint">Swipe or drag the rows to look around.</p>
 </section>
 
 <!-- ===== Share a memory ===== -->
@@ -1256,14 +1282,84 @@
         const own = list.filter((_, i) => i % n === li);
         if (!own.length) return;
         own.forEach((it, k) => t.appendChild(make(it, k * n + li)));
-        // Fill one lap wider than the screen, then repeat it once so the -50% loop is seamless
+        // Fill one lap wider than the screen, then repeat it once, so scrolling can wrap around seamlessly
         let guard = 0;
         while (t.scrollWidth < innerWidth + 300 && guard++ < 20) own.forEach((it, k) => t.appendChild(hide(make(it, k * n + li))));
+        const firstCount = t.children.length;
         [...t.children].forEach(c => t.appendChild(hide(c.cloneNode(true))));
-        t.style.setProperty("--dur", Math.max(30, t.scrollWidth / 2 / 30).toFixed(1) + "s");   // ~30px a second
-        t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
+        const a = rows[li];
+        a.lap = t.children[firstCount].offsetLeft - t.children[0].offsetLeft;
+        a.pos = a.pos > 1 ? Math.min(a.pos, a.lap) : (a.dir > 0 ? 1 : a.lap * 0.5);
+        a.lane.scrollLeft = a.pos;
       });
     }
+
+    /* Each row drifts by itself, but it is a real scroller: swipe, trackpad, mouse drag and the arrows
+       all move it, and the drift picks up again from wherever the visitor leaves it. */
+    const SPEED = 30;          // px a second
+    const RESUME = 2500;       // ms after the visitor lets go
+    const rows = lanes.map((lane, i) => ({ lane, dir: i % 2 ? -1 : 1, pos: 0, lap: 0, hold: 0, hover: false, touch: false, drag: null }));
+    const now = () => performance.now();
+    function wrap(a) {
+      if (!a.lap) return;
+      if (a.pos >= a.lap + 1) a.pos -= a.lap;
+      else if (a.pos < 1) a.pos += a.lap;
+    }
+    let inView = false, last = 0;
+    new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); }, { rootMargin: "100px" }).observe(wall);
+    function frame(t) {
+      const dt = Math.min(64, last ? t - last : 16); last = t;
+      if (inView && !document.hidden) rows.forEach(a => {
+        if (!a.lap) return;
+        const free = !reduced && !a.hover && !a.touch && !a.drag && now() > a.hold;
+        if (free) a.pos += a.dir * SPEED * dt / 1000;
+        else a.pos = a.lane.scrollLeft;          // follow the visitor
+        const before = a.pos;
+        wrap(a);
+        if (free || a.pos !== before) a.lane.scrollLeft = a.pos;
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    rows.forEach(a => {
+      const l = a.lane, row = l.parentElement;
+      const pause = ms => { a.hold = Math.max(a.hold, now() + ms); };
+      row.addEventListener("mouseenter", () => { a.hover = true; });
+      row.addEventListener("mouseleave", () => { a.hover = false; pause(800); });
+      l.addEventListener("touchstart", () => { a.touch = true; }, { passive: true });
+      l.addEventListener("touchend", () => { a.touch = false; pause(RESUME); });
+      l.addEventListener("touchcancel", () => { a.touch = false; pause(RESUME); });
+      l.addEventListener("wheel", e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) pause(RESUME); }, { passive: true });
+      l.addEventListener("focusin", () => pause(6000));
+      // Mouse: click-and-drag to scroll
+      l.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        a.drag = { x: e.clientX, start: l.scrollLeft, moved: false };
+      });
+      addEventListener("pointermove", e => {
+        if (!a.drag) return;
+        const dx = e.clientX - a.drag.x;
+        if (!a.drag.moved && Math.abs(dx) > 5) { a.drag.moved = true; l.classList.add("dragging"); }
+        if (!a.drag.moved) return;
+        let x = a.drag.start - dx;
+        if (a.lap && x >= a.lap + 1) { a.drag.start -= a.lap; x -= a.lap; }
+        else if (a.lap && x < 1) { a.drag.start += a.lap; x += a.lap; }
+        a.pos = x; l.scrollLeft = x;
+      });
+      addEventListener("pointerup", () => {
+        if (!a.drag) return;
+        if (a.drag.moved) a.noClickUntil = now() + 300;   // a drag isn't a tap on a photo
+        l.classList.remove("dragging");
+        a.drag = null; pause(RESUME);
+      });
+      l.addEventListener("click", e => { if (now() < (a.noClickUntil || 0)) { e.stopPropagation(); e.preventDefault(); } }, true);
+      // Arrows (computers)
+      row.querySelectorAll(".arrow").forEach(btn => btn.addEventListener("click", () => {
+        pause(5000);
+        l.scrollBy({ left: (btn.classList.contains("next") ? 1 : -1) * l.clientWidth * 0.6, behavior: reduced ? "auto" : "smooth" });
+      }));
+    });
 
     wall.addEventListener("click", ev => {
       const pola = ev.target.closest(".pola");
@@ -1272,10 +1368,6 @@
         const x = ev.clientX / innerWidth * 100;
         for (let i = 0; i < 8; i++) setTimeout(() => heart(x + (Math.random() * 10 - 5)), i * 80);
       }
-    });
-    lanes.forEach(l => {
-      l.addEventListener("touchstart", () => l.classList.add("held"), { passive: true });
-      l.addEventListener("touchend", () => setTimeout(() => l.classList.remove("held"), 1500));
     });
     let lastW = innerWidth;
     addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 80) { lastW = innerWidth; render(); } });
