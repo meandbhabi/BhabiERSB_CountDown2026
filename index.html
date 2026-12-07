@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --cream: #fbf5ee;
@@ -398,29 +398,49 @@
   .card h3 { margin-top: 20px; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
   .card p { margin-top: 10px; color: var(--muted); font-size: 17px; line-height: 1.45; }
 
-  /* ---------- Waterfall gallery ---------- */
-  .gallery { background: var(--paper); overflow: hidden; }
-  .falls {
-    margin: 70px auto 0; width: min(1240px, 100%);
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.6vw, 20px);
-    align-items: start;
-    padding-bottom: 10vh;
+  /* ---------- Moments wall: our photos, shared polaroids and notes drifting by ---------- */
+  .gallery { background: var(--paper); overflow: hidden; --ph: clamp(170px, 21vw, 270px); --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive; }
+  .wall {
+    margin: 56px calc(50% - 50vw) 0; width: 100vw; display: grid; gap: clamp(4px, 1vw, 12px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
-  .falls .col { display: flex; flex-direction: column; gap: clamp(10px, 1.6vw, 20px); will-change: transform; }
-  .falls .col:nth-child(2) { margin-top: 12vh; }
-  .falls .col:nth-child(3) { margin-top: 4vh; }
-  .falls button {
-    all: unset; cursor: zoom-in; display: block;
-    border-radius: 22px; overflow: hidden; position: relative;
-    box-shadow: 0 18px 50px -28px rgba(42,29,23,.5);
+  .lane { overflow: hidden; padding: 30px 0 26px; }
+  .lane .track { display: flex; align-items: center; gap: clamp(22px, 2.6vw, 34px); width: max-content; padding-left: 17px; animation: drift var(--dur, 60s) linear infinite; }
+  .lane:nth-child(2) .track { animation-direction: reverse; }
+  .lane:hover .track, .lane.held .track, .lane:focus-within .track { animation-play-state: paused; }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  .pola, .stick { flex: none; position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform .35s var(--ease), box-shadow .35s; }
+  .pola {
+    all: unset; box-sizing: border-box; display: block; flex: none; width: min-content; cursor: zoom-in;
+    position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform .35s var(--ease), box-shadow .35s;
+    background: #fff; padding: 11px 11px 0; border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 24px 40px -24px rgba(42,29,23,.6);
   }
-  .falls button:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
-  .falls img {
-    width: 100%; height: auto;
-    transition: transform 1.2s var(--ease), opacity .8s ease;
+  .pola img { height: var(--ph); width: auto; max-width: none; object-fit: cover; background: #f1e6dc; border-radius: 1px; }
+  .pola .cap { display: block; min-height: 46px; padding: 9px 4px 13px; font-family: var(--hand); color: #3a2a22; text-align: left; }
+  .pola .note { display: block; font-size: 22px; line-height: 1.12; overflow-wrap: anywhere; }
+  .pola .by, .stick .by { display: block; font-family: var(--hand); font-size: 19px; font-weight: 600; color: var(--rose); }
+  .pola .note + .by { margin-top: 4px; text-align: right; }
+  .pola::before {   /* a strip of washi tape */
+    content: ""; position: absolute; top: -13px; left: 50%; width: 86px; height: 26px;
+    transform: translateX(-50%) rotate(-4deg); background: rgba(244,182,194,.62);
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
   }
-  .falls button:hover img { transform: scale(1.04); }
-  .falls img.lazy { opacity: 0; }
+  .stick {
+    width: calc(var(--ph) * .88); min-height: calc(var(--ph) * .78); margin: 0; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: left;
+    padding: 30px 20px 20px; background: var(--c, #fff3c4); border-radius: 2px 2px 18px 2px;
+    box-shadow: 0 2px 3px rgba(0,0,0,.04), 0 20px 30px -20px rgba(42,29,23,.55);
+  }
+  .stick .note { font-family: var(--hand); font-size: 25px; line-height: 1.1; color: #3a2a22; overflow-wrap: anywhere; }
+  .stick::before {   /* a little push-pin */
+    content: ""; position: absolute; top: 9px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffb3c4, #c9466b 70%); box-shadow: 0 3px 4px -1px rgba(0,0,0,.35);
+  }
+  .pola:hover, .stick:hover { transform: rotate(0deg) translateY(-6px) scale(1.03); z-index: 1; }
+  .pola:focus-visible, .stick:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .lane { overflow-x: auto; } .lane .track { animation: none; } }
 
   /* ---------- Share a memory ---------- */
   [hidden] { display: none !important; }
@@ -460,22 +480,6 @@
   .qr-card p { font-size: 15px; color: var(--muted); line-height: 1.45; }
   .qr-card strong { color: var(--ink); }
   .qr-card a { font-size: 13px; color: var(--rose); font-weight: 600; text-decoration: none; }
-  .memories { margin: 70px auto 0; width: min(1180px, 100%); columns: 3 280px; column-gap: 22px; text-align: left; }
-  .memory {
-    all: unset; box-sizing: border-box; display: block; width: 100%; break-inside: avoid; margin: 0 0 22px; cursor: zoom-in;
-    background: #fff; padding: 12px 12px 18px; border-radius: 6px;
-    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 20px 44px -26px rgba(42,29,23,.45);
-    transform: rotate(var(--tilt, 0deg)); transition: transform .4s var(--ease), box-shadow .4s;
-    animation: pop .6s cubic-bezier(.2,1.2,.4,1) both;
-  }
-  .memory:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 28px 60px -26px rgba(224,112,142,.5); }
-  .memory:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
-  .memory img { width: 100%; height: auto; display: block; border-radius: 2px; background: #f3e9df; }
-  .memory .msg { margin-top: 14px; padding: 0 4px; font-family: var(--serif); font-size: 18px; line-height: 1.35; color: var(--ink); }
-  .memory .from { margin-top: 8px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--rose); }
-  .memory .from::before { content: "— "; }
-  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
-  .memories-empty { margin-top: 50px; }
   @media (max-width: 720px) {
     .share-wrap { grid-template-columns: 1fr; }
     .qr-card { flex-direction: row; text-align: left; padding: 18px; }
@@ -511,19 +515,7 @@
   .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
   .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
 
-  /* ---------- Wishes ---------- */
-  .wishes-sec .sub { margin: 20px auto 0; }
-  .wish-form { margin: 44px auto 0; width: min(600px, 100%); display: flex; flex-wrap: wrap; gap: 10px; }
-  .wish-form #nameInput { flex: 0 1 160px; min-width: 0; }
-  .wish-form #wishInput { flex: 1 1 200px; min-width: 0; }
-  .wish-form .btn { flex: 0 0 auto; }
-  .wish-form input {
-    flex: 1; font: inherit; font-size: 17px;
-    padding: 16px 20px; border-radius: 980px;
-    border: 1px solid var(--hairline); background: #fff; color: var(--ink);
-    outline: none; transition: border-color .2s, box-shadow .2s;
-  }
-  .wish-form input:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(224,112,142,.18); }
+  /* ---------- Buttons and status lines ---------- */
   .btn {
     font: inherit; font-size: 17px; font-weight: 500;
     padding: 0 26px; border: 0; border-radius: 980px;
@@ -534,35 +526,6 @@
   .btn:active { transform: scale(.96); }
   .wish-sent { min-height: 1.4em; margin-top: 14px; font-size: 15px; color: var(--rose); opacity: 0; transition: opacity .4s; }
   .wish-sent.show { opacity: 1; }
-  /* Wishes ticker: cards drift right → left forever */
-  .ticker {
-    position: relative; margin: 34px calc(50% - 50vw) 0; width: 100vw; overflow: hidden; padding: 18px 0 30px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .ticker .track { display: flex; gap: 18px; width: max-content; padding-left: 18px; animation: ticker var(--dur, 40s) linear infinite; }
-  .ticker:hover .track, .ticker.held .track { animation-play-state: paused; }
-  @keyframes ticker { to { transform: translateX(-50%); } }
-  .wish {
-    flex: none; width: 260px; text-align: left; cursor: pointer;
-    background: #fff; border-radius: 22px; padding: 22px 22px 18px;
-    box-shadow: 0 14px 34px -18px rgba(42,29,23,.35);
-    border: 1px solid rgba(224,112,142,.14);
-    transition: transform .25s ease;
-  }
-  .wish:nth-child(3n+2) { background: #fff6f1; }
-  .wish:nth-child(3n+3) { background: #fdf1f4; }
-  .wish:hover { transform: translateY(-4px) rotate(-.6deg); }
-  .wish .msg { font-family: var(--serif); font-size: 19px; line-height: 1.35; color: var(--ink); word-wrap: break-word; }
-  .wish .msg::before { content: "“"; color: var(--rose); }
-  .wish .msg::after { content: "”"; color: var(--rose); }
-  .wish .from { margin-top: 14px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--rose); }
-  .wish .from::before { content: "— "; }
-  @media (prefers-reduced-motion: reduce) {
-    .ticker { overflow-x: auto; }
-    .ticker .track { animation: none; }
-  }
-
   footer {
     background: var(--night); color: var(--on-night-muted);
     padding: 90px 16px 60px; text-align: center;
@@ -588,21 +551,15 @@
     .step.on { opacity: 1; }
     .step p { color: rgba(247,237,228,.85); }
     .sisters figure:nth-child(2) { margin-top: 10vh; }
-    .falls { grid-template-columns: repeat(2, 1fr); }
-    .falls .col:nth-child(3) { display: none; }
     .ring-sec .ghost { right: -40%; opacity: .2; }
   }
   @media (max-width: 560px) {
     nav a:not(:last-child) { display: none; }
     .tile { border-radius: 18px; }
-    .wish-form { flex-direction: column; }
-    .wish-form #nameInput, .wish-form #wishInput, .wish-form .btn { flex: none; }
-    .wish { width: 230px; }
     .btn { padding: 14px; }
     .expand .frame { border-radius: 40px; }
     .sisters .pair { grid-template-columns: 1fr 1fr; gap: 10px; }
     .sisters figure { border-radius: 18px; }
-    .falls button { border-radius: 14px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -634,8 +591,7 @@
       <a href="#countdown">Countdown</a>
       <a href="#story">Our story</a>
       <a href="#moments">Moments</a>
-      <a href="#share">Share</a>
-      <a href="#wishes">Wishes</a>
+      <a href="#share">Share love</a>
     </div>
   </div>
 </nav>
@@ -785,65 +741,47 @@
   </div>
 </section>
 
-<!-- ===== Waterfall gallery ===== -->
+<!-- ===== Moments wall ===== -->
 <section class="pad gallery center" id="moments">
   <div class="reveal">
     <p class="eyebrow">Moments we'll keep forever</p>
     <h2>Waiting, <span class="serif">together.</span></h2>
-    <p class="sub" style="margin:22px auto 0">Tap any photo to see it up close.</p>
+    <p class="sub" style="margin:22px auto 0">Our photos and every bit of love sent her way, pinned up in one place. Tap a photo to see it up close.</p>
   </div>
-  <div class="falls" id="falls"></div>
+  <div class="wall" id="wall" aria-label="Photos and notes for the baby">
+    <div class="lane"><div class="track"></div></div>
+    <div class="lane"><div class="track"></div></div>
+  </div>
 </section>
 
 <!-- ===== Share a memory ===== -->
 <section class="pad share-sec center" id="share">
   <div class="reveal">
     <p class="eyebrow">From everyone who loves her</p>
-    <h2>Share a <span class="serif">memory.</span></h2>
-    <p class="sub" style="margin:22px auto 0">Add a photo and a few words: a moment with our family, a bump picture, anything that made you smile.</p>
+    <h2>Send some <span class="serif">love.</span></h2>
+    <p class="sub" style="margin:22px auto 0">Add a photo, a few words, or both. It gets pinned to the wall above for everyone to see.</p>
   </div>
   <div class="share-wrap reveal">
     <form class="share-card" id="shareForm" novalidate>
       <label class="drop" id="drop">
         <input type="file" id="photoInput" accept="image/*" aria-label="Choose a photo">
         <img id="photoPreview" alt="Your chosen photo" hidden>
-        <span class="drop-hint" id="dropHint"><span class="big" aria-hidden="true">📷</span>Tap to add a photo<small>from your gallery or camera</small></span>
+        <span class="drop-hint" id="dropHint"><span class="big" aria-hidden="true">📷</span>Tap to add a photo<small>optional · from your gallery or camera</small></span>
         <span class="change" id="dropChange" hidden>Change photo</span>
       </label>
       <input id="shareName" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name">
-      <textarea id="shareMsg" maxlength="140" rows="2" placeholder="Say something sweet (optional)" aria-label="Your message"></textarea>
+      <textarea id="shareMsg" maxlength="140" rows="2" placeholder="Write her a little note…" aria-label="Your message"></textarea>
       <input id="shareWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <button class="btn" type="submit" id="shareBtn">Share memory 📸</button>
+      <button class="btn" type="submit" id="shareBtn">Pin it to the wall 💗</button>
       <p class="wish-sent" id="shareStatus" role="status" aria-live="polite"></p>
     </form>
     <aside class="qr-card">
       <img src="images/share-qr.svg" width="170" height="170" alt="QR code that opens this Share a memory section">
       <div>
-        <p><strong>Photo on your phone?</strong> Scan this with your phone's camera to share it from there.</p>
+        <p><strong>On your phone?</strong> Scan this with your phone's camera to share it from there.</p>
         <p style="margin-top:8px"><a href="images/share-qr.png" download="share-a-memory-qr.png">Save QR to print or send</a></p>
       </div>
     </aside>
-  </div>
-  <div class="memories" id="memories" aria-label="Memories shared by family and friends"></div>
-  <p class="sub memories-empty" id="memEmpty">Be the first to share a memory 💗</p>
-</section>
-
-<!-- ===== Wishes ===== -->
-<section class="pad wishes-sec center" id="wishes">
-  <div class="reveal">
-    <p class="eyebrow">Send some love</p>
-    <h2>Wishes <span class="serif">for her.</span></h2>
-    <p class="sub">Leave a little note. Tap it and watch the hearts fly.</p>
-  </div>
-  <form class="wish-form reveal" id="wishForm">
-    <input id="nameInput" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name" required>
-    <input id="wishInput" maxlength="140" placeholder="May she always be loved…" aria-label="Your wish" autocomplete="off" required>
-    <input id="wishWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-    <button class="btn" type="submit">Send 💌</button>
-  </form>
-  <p class="wish-sent" id="wishSent" role="status" aria-live="polite"></p>
-  <div class="ticker" id="ticker" aria-label="Wishes from family and friends">
-    <div class="track" id="wishes-list"></div>
   </div>
 </section>
 
@@ -975,7 +913,7 @@
   }, { rootMargin: "-45% 0px -45% 0px" });
   steps.forEach(s => stepIO.observe(s));
 
-  /* ---------- Waterfall gallery ---------- */
+  /* ---------- Our own photos (shown on the moments wall) ---------- */
   const PHOTOS = [
     ["chairfam2", 1610, 2000, "Family portrait by the Christmas tree"],
     ["chairheart", 1357, 2000, "Mom making a heart over her belly"],
@@ -990,39 +928,11 @@
     ["handheart", 1497, 2000, "Hands shaped like a heart on the belly"],
     ["chairmomdaughter", 1674, 2000, "Big sister leaning on mom's belly"],
   ];
-  const falls = $("falls");
-  const narrow = matchMedia("(max-width: 820px)").matches;
-  const nCols = 3;
-  const cols = Array.from({ length: nCols }, (_, i) => {
-    const c = document.createElement("div");
-    c.className = "col";
-    c.dataset.parallax = [0.0, -0.14, 0.08][i];
-    falls.appendChild(c);
-    return c;
-  });
-  // On narrow screens the third column is hidden, so deal photos across two.
-  const visibleCols = narrow ? 2 : 3;
-  PHOTOS.forEach(([name, w, h, alt], i) => {
-    const b = document.createElement("button");
-    b.setAttribute("aria-label", "View photo: " + alt);
-    const img = new Image(w, h);
-    img.src = `images/${name}.jpg`;
-    img.alt = alt;
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.className = "lazy";
-    const shown = () => img.classList.remove("lazy");
-    img.addEventListener("load", shown, { once: true });
-    img.addEventListener("error", shown, { once: true });
-    b.appendChild(img);
-    b.addEventListener("click", () => openLB(GALLERY, i));
-    cols[i % visibleCols].appendChild(b);
-  });
-  const GALLERY = PHOTOS.map(([name, , , alt]) => ({ src: `images/${name}.jpg`, alt }));
+  const FAMILY = PHOTOS.map(([name, w, h, alt]) => ({ src: `images/${name}.jpg`, w, h, alt }));
 
-  /* ---------- Lightbox (shared by the gallery and the memories wall) ---------- */
+  /* ---------- Lightbox (for photos on the moments wall) ---------- */
   const lb = $("lightbox"), lbImg = $("lbImg"), lbCap = $("lbCap");
-  let lbSet = GALLERY, lbIndex = 0, lastFocus = null;
+  let lbSet = [], lbIndex = 0, lastFocus = null;
   function showLB(i) {
     lbIndex = (i + lbSet.length) % lbSet.length;
     const item = lbSet[lbIndex];
@@ -1192,7 +1102,7 @@
     setInterval(check, 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     document.addEventListener("focusout", () => { if (pending) setTimeout(() => { if (!busy()) reload(); }, 300); });
-    $("wishForm").addEventListener("submit", () => { if (pending) setTimeout(reload, 2500); });
+    $("shareForm").addEventListener("submit", () => { if (pending) setTimeout(reload, 4000); });
     return { check };
   })();
 
@@ -1255,162 +1165,149 @@
   addEventListener("resize", requestTick);
   onScroll();
 
-  /* ---------- Wishes (saved on this device) ---------- */
-  const KEY = "littleOneWishes";
-  const list = $("wishes-list"), ticker = $("ticker");
-  const seed = [
+  /* ---------- Moments wall: our photos + shared polaroids + notes, all drifting by ----------
+     Photo with a message → polaroid with the message handwritten underneath
+     Photo only           → polaroid with just the sender's name
+     Message only         → a pinned note
+     Our own photos       → plain polaroids                                              */
+  const KEY = "littleOneWishes";      // wishes kept on this device when there is no sheet
+  const NAME_KEY = "littleOneName";
+  // Google Apps Script web-app URL (see apps-script/Code.gs). Empty = notes stay on this device only.
+  const WISHES_API = "https://script.google.com/macros/s/AKfycbxh2BP1hpuzJ90OsV6NuduspwVRfpIR_rLOFioKmhXURVR86iCkCOinz8EUo4EIoNXsnA/exec";
+  const SEED = [
     { name: "Mom & Dad", text: "Welcome, sweet girl. We have loved you from the very first heartbeat 💗" },
     { name: "Big Sister", text: "I'm ready to share my toys and all my hugs!" },
     { name: "The whole family", text: "So much love is waiting for you, little one." }
   ];
+  const NOTE_COLOURS = ["#fff3c4", "#ffe1e8", "#fde6d4"];
+  const driveImg = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+
   let mine = [];
   try {
     mine = (JSON.parse(localStorage.getItem(KEY)) || [])
       .map(w => typeof w === "string" ? { name: "A friend", text: w } : w)
       .filter(w => w && w.text);
   } catch (e) { mine = []; }
-  // Google Apps Script web-app URL (see apps-script/Code.gs). Empty = wishes stay on this device only.
-  const WISHES_API = "https://script.google.com/macros/s/AKfycbxh2BP1hpuzJ90OsV6NuduspwVRfpIR_rLOFioKmhXURVR86iCkCOinz8EUo4EIoNXsnA/exec";
-  let shared = null;      // wishes from the Google Sheet, newest first
-  let sharedSig = "";
-  const all = () => (WISHES_API ? (shared || []) : mine.slice().reverse()).concat(seed);   // newest first
+  let notes = null;     // wishes from the Google Sheet, newest first
+  let photos = [];      // shared photos from the sheet, newest first
+  let dataSig = "";
 
-  function card(w, hidden) {
-    const el = document.createElement("figure");
-    el.className = "wish";
-    if (hidden) el.setAttribute("aria-hidden", "true");
-    const msg = document.createElement("p"); msg.className = "msg"; msg.textContent = w.text;
-    const from = document.createElement("figcaption"); from.className = "from"; from.textContent = w.name || "A friend";
-    el.append(msg, from);
-    return el;
-  }
-  // Fill one "lap" until it is wider than the screen, then repeat it once so the -50% loop is seamless
-  function renderTicker() {
-    list.innerHTML = "";
-    const items = all();
-    items.forEach(w => list.appendChild(card(w)));
-    let guard = 0;
-    while (list.scrollWidth < innerWidth + 300 && guard++ < 20) items.forEach(w => list.appendChild(card(w, true)));
-    const lap = Array.from(list.children);
-    lap.forEach(el => { const c = el.cloneNode(true); c.setAttribute("aria-hidden", "true"); list.appendChild(c); });
-    list.style.setProperty("--dur", Math.max(20, list.scrollWidth / 2 / 45) + "s");   // ~45px per second
-    list.style.animation = "none"; void list.offsetWidth; list.style.animation = "";
-  }
-  list.addEventListener("click", ev => {
-    if (!ev.target.closest(".wish")) return;
-    const x = ev.clientX / innerWidth * 100;
-    for (let i = 0; i < 8; i++) setTimeout(() => heart(x + (Math.random() * 10 - 5)), i * 80);
-  });
-  ticker.addEventListener("touchstart", () => ticker.classList.add("held"), { passive: true });
-  ticker.addEventListener("touchend", () => ticker.classList.remove("held"));
-  let lastW = innerWidth;
-  addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 80) { lastW = innerWidth; renderTicker(); } });
-  renderTicker();
+  const Wall = (() => {
+    const wall = $("wall"), lanes = [...wall.querySelectorAll(".lane")], tracks = lanes.map(l => l.querySelector(".track"));
+    let viewSet = [];
 
-  // Pull everyone's wishes from the sheet now and every minute; redraw only if something changed
+    function items() {
+      const ns = (WISHES_API ? (notes || []) : mine.slice().reverse()).concat(SEED)
+        .map(n => ({ kind: "note", name: n.name || "A friend", text: n.text }));
+      const ps = photos.map(p => {
+        const name = p.name || "A friend";
+        return { kind: "photo", shared: true, name, text: p.text, w: p.w, h: p.h,
+                 src: p.src || driveImg(p.id, 800), full: p.full || driveImg(p.id, 2000),
+                 alt: p.text ? `Photo from ${name}: ${p.text}` : `Photo from ${name}` };
+      });
+      const fam = FAMILY.map(f => ({ kind: "photo", ...f }));
+      // Weave the three together so the wall mixes family photos, shared photos and notes
+      const out = [], lists = [ps, ns, fam], total = ps.length + ns.length + fam.length;
+      for (let i = 0; out.length < total; i++) lists.forEach(l => { if (i < l.length) out.push(l[i]); });
+      return out;
+    }
+
+    function make(it, n) {
+      let el;
+      const span = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; return s; };
+      if (it.kind === "photo") {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "pola";
+        el.dataset.i = it.li;
+        el.setAttribute("aria-label", "View " + it.alt);
+        const img = new Image();
+        if (it.w && it.h) { img.width = it.w; img.height = it.h; img.style.aspectRatio = it.w + " / " + it.h; }
+        else img.style.aspectRatio = "4 / 5";
+        img.src = it.src; img.alt = it.alt; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+        const cap = document.createElement("span"); cap.className = "cap";
+        if (it.text) cap.appendChild(span("note", it.text));
+        if (it.shared) cap.appendChild(span("by", "— " + it.name));
+        el.append(img, cap);
+      } else {
+        el = document.createElement("figure");
+        el.className = "stick";
+        el.style.setProperty("--c", NOTE_COLOURS[n % NOTE_COLOURS.length]);
+        const p = document.createElement("p"); p.className = "note"; p.textContent = it.text;
+        const by = document.createElement("figcaption"); by.className = "by"; by.textContent = "— " + it.name;
+        el.append(p, by);
+      }
+      el.style.setProperty("--tilt", ((((n * 37) % 7) - 3) * 0.8).toFixed(1) + "deg");
+      return el;
+    }
+    const hide = el => { el.setAttribute("aria-hidden", "true"); el.tabIndex = -1; return el; };
+
+    function render() {
+      const list = items();
+      viewSet = [];
+      list.forEach(it => {
+        if (it.kind !== "photo") return;
+        it.li = viewSet.length;
+        viewSet.push({ src: it.full || it.src, alt: it.alt, text: it.shared ? it.text : "", name: it.shared ? it.name : "" });
+      });
+      const n = tracks.length;
+      tracks.forEach((t, li) => {
+        t.innerHTML = "";
+        const own = list.filter((_, i) => i % n === li);
+        if (!own.length) return;
+        own.forEach((it, k) => t.appendChild(make(it, k * n + li)));
+        // Fill one lap wider than the screen, then repeat it once so the -50% loop is seamless
+        let guard = 0;
+        while (t.scrollWidth < innerWidth + 300 && guard++ < 20) own.forEach((it, k) => t.appendChild(hide(make(it, k * n + li))));
+        [...t.children].forEach(c => t.appendChild(hide(c.cloneNode(true))));
+        t.style.setProperty("--dur", Math.max(30, t.scrollWidth / 2 / 30).toFixed(1) + "s");   // ~30px a second
+        t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
+      });
+    }
+
+    wall.addEventListener("click", ev => {
+      const pola = ev.target.closest(".pola");
+      if (pola) { openLB(viewSet, +pola.dataset.i); return; }
+      if (ev.target.closest(".stick")) {
+        const x = ev.clientX / innerWidth * 100;
+        for (let i = 0; i < 8; i++) setTimeout(() => heart(x + (Math.random() * 10 - 5)), i * 80);
+      }
+    });
+    lanes.forEach(l => {
+      l.addEventListener("touchstart", () => l.classList.add("held"), { passive: true });
+      l.addEventListener("touchend", () => setTimeout(() => l.classList.remove("held"), 1500));
+    });
+    let lastW = innerWidth;
+    addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 80) { lastW = innerWidth; render(); } });
+    return { render };
+  })();
+  Wall.render();
+
+  // Pull everyone's notes and photos now and every minute; redraw only if something changed
   async function loadShared() {
     if (!WISHES_API || document.hidden) return;
     try {
-      const r = await fetch(WISHES_API + "?t=" + Date.now());
-      const d = await r.json();
-      if (Array.isArray(d.photos)) Memories.update(d.photos);
-      if (!Array.isArray(d.wishes)) return;
-      const list2 = d.wishes.filter(w => w && w.text).map(w => ({ name: String(w.name || ""), text: String(w.text) }));
-      const sig = JSON.stringify(list2);
-      if (sig === sharedSig) return;
-      sharedSig = sig; shared = list2;
-      renderTicker();
+      const d = await (await fetch(WISHES_API + "?t=" + Date.now())).json();
+      const ns = Array.isArray(d.wishes)
+        ? d.wishes.filter(w => w && w.text).map(w => ({ name: String(w.name || ""), text: String(w.text) }))
+        : (notes || []);
+      const ps = Array.isArray(d.photos)
+        ? d.photos.filter(p => p && /^[\w-]{10,}$/.test(String(p.id)))
+            .map(p => ({ id: String(p.id), name: String(p.name || ""), text: String(p.text || ""), w: +p.w || 0, h: +p.h || 0 }))
+        : photos;
+      const sig = JSON.stringify([ns, ps]);
+      if (sig === dataSig) return;
+      dataSig = sig; notes = ns; photos = ps;
+      Wall.render();
     } catch (e) { /* offline or blip: keep what we have */ }
   }
   loadShared();
   setInterval(loadShared, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadShared(); });
 
-  const sent = $("wishSent");
-  function say(msg) {
-    sent.textContent = msg;
-    sent.classList.add("show");
-    clearTimeout(say.t); say.t = setTimeout(() => sent.classList.remove("show"), 5000);
-  }
-  $("wishForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const name = $("nameInput").value.trim(), text = $("wishInput").value.trim();
-    if (!name || !text) return;
-    const w = { name, text };
-    const btn = $("wishForm").querySelector("button");
-    if (WISHES_API) {
-      btn.disabled = true; say("Sending your wish…");
-      let ok = false;
-      try {
-        const r = await fetch(WISHES_API, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },   // simple request: no CORS preflight
-          body: JSON.stringify({ name, text, website: $("wishWebsite").value })
-        });
-        ok = !!(await r.json()).ok;
-      } catch (err) { ok = false; }
-      btn.disabled = false;
-      if (!ok) { say("Sorry, that didn't send. Please try again in a moment."); return; }
-      shared = [w].concat(shared || []); sharedSig = "";   // show it now; next sync confirms
-    } else {
-      mine.push(w);
-      try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (err) {}
-    }
-    renderTicker();
-    $("wishInput").value = "";
-    say(`Thank you, ${name} 💌 Your wish is on its way.`);
-    for (let i = 0; i < 10; i++) setTimeout(heart, i * 90);
-  });
-
-  /* ---------- Share a memory: photo uploads + the memories wall ---------- */
-  const NAME_KEY = "littleOneName";
-  try {
-    const savedName = localStorage.getItem(NAME_KEY) || "";
-    if (savedName) { $("shareName").value = savedName; if (!$("nameInput").value) $("nameInput").value = savedName; }
-  } catch (e) {}
+  /* ---------- Send some love: one form for a photo, a note, or both ---------- */
+  try { const saved = localStorage.getItem(NAME_KEY); if (saved) $("shareName").value = saved; } catch (e) {}
   const rememberName = n => { try { localStorage.setItem(NAME_KEY, n); } catch (e) {} };
-  $("wishForm").addEventListener("submit", () => rememberName($("nameInput").value.trim()));
-
-  const Memories = (() => {
-    const wall = $("memories"), empty = $("memEmpty");
-    const driveImg = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
-    let items = [], sig = "";
-    function render() {
-      wall.innerHTML = "";
-      empty.hidden = items.length > 0;
-      wall.style.maxWidth = items.length && items.length < 3 ? items.length * 340 + "px" : "";
-      const set = items.map(p => ({ src: p.src || driveImg(p.id, 900), full: p.full || driveImg(p.id, 2000),
-        alt: p.text ? `Photo from ${p.name}: ${p.text}` : `Photo from ${p.name}`, text: p.text, name: p.name }));
-      items.forEach((p, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "memory";
-        b.style.setProperty("--tilt", (((i * 37) % 7) - 3) * 0.45 + "deg");
-        b.style.animationDelay = Math.min(i, 8) * 60 + "ms";
-        b.setAttribute("aria-label", "View " + set[i].alt);
-        const img = new Image();
-        if (p.w && p.h) { img.width = p.w; img.height = p.h; }
-        img.src = set[i].src; img.alt = set[i].alt; img.loading = "lazy"; img.decoding = "async";
-        img.referrerPolicy = "no-referrer";
-        b.appendChild(img);
-        if (p.text) { const m = document.createElement("p"); m.className = "msg"; m.textContent = p.text; b.appendChild(m); }
-        const f = document.createElement("p"); f.className = "from"; f.textContent = p.name || "A friend"; b.appendChild(f);
-        b.addEventListener("click", () => openLB(set, i));
-        wall.appendChild(b);
-      });
-    }
-    function update(list) {
-      const clean = list
-        .filter(p => p && /^[\w-]{10,}$/.test(String(p.id)))
-        .map(p => ({ id: String(p.id), name: String(p.name || ""), text: String(p.text || ""), w: +p.w || 0, h: +p.h || 0 }));
-      const s = JSON.stringify(clean);
-      if (s === sig) return;
-      sig = s; items = clean; render();
-    }
-    function addLocal(p) { items = [p].concat(items); sig = ""; render(); }
-    render();
-    return { update, addLocal };
-  })();
 
   // Shrink the photo in the browser before sending (long edge 1600px, JPEG)
   function shrinkPhoto(file) {
@@ -1459,37 +1356,59 @@
     }
   });
 
-  $("shareForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const name = $("shareName").value.trim(), text = $("shareMsg").value.trim();
-    if (!picked) { shareSay("Please add a photo first 📷"); return; }
-    if (!name) { shareSay("Please add your name so we know who it's from."); $("shareName").focus(); return; }
-    if (!WISHES_API) { shareSay("Photo sharing isn't switched on yet."); return; }
-    const btn = $("shareBtn");
-    btn.disabled = true; shareSay("Sending your memory… this can take a few seconds.", true);
-    let res = null;
+  async function post(body) {
     try {
       const r = await fetch(WISHES_API, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ type: "photo", name, text, image: picked.dataUrl, w: picked.w, h: picked.h, website: $("shareWebsite").value })
+        headers: { "Content-Type": "text/plain;charset=utf-8" },   // simple request: no CORS preflight
+        body: JSON.stringify(body)
       });
-      res = await r.json();
-    } catch (err) { res = null; }
-    btn.disabled = false;
-    if (!res || !res.ok) {
-      shareSay(res && res.error === "busy" ? "Lots of love arriving right now! Please try again in a minute."
-             : "Sorry, that didn't send. Please try again in a moment.");
-      return;
+      return await r.json();
+    } catch (err) { return null; }
+  }
+
+  $("shareForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("shareName").value.trim(), text = $("shareMsg").value.trim();
+    if (!picked && !text) { shareSay("Add a photo, a little note, or both 💗"); $("shareMsg").focus(); return; }
+    if (!name) { shareSay("Please add your name so we know who it's from."); $("shareName").focus(); return; }
+    const website = $("shareWebsite").value;
+    const btn = $("shareBtn");
+    let pending = false;
+
+    if (picked) {
+      if (!WISHES_API) { shareSay("Photo sharing isn't switched on yet."); return; }
+      btn.disabled = true; shareSay("Sending your photo… this can take a few seconds.", true);
+      const res = await post({ type: "photo", name, text, image: picked.dataUrl, w: picked.w, h: picked.h, website });
+      btn.disabled = false;
+      if (!res || !res.ok) {
+        shareSay(res && res.error === "busy" ? "Lots of love arriving right now! Please try again in a minute."
+               : "Sorry, that didn't send. Please try again in a moment.");
+        return;
+      }
+      pending = !!res.pending;
+      if (!pending) { photos = [{ id: res.id, name, text, w: picked.w, h: picked.h, src: picked.dataUrl, full: picked.dataUrl }].concat(photos); dataSig = ""; }
+    } else if (WISHES_API) {
+      btn.disabled = true; shareSay("Sending your note…", true);
+      const res = await post({ name, text, website });
+      btn.disabled = false;
+      if (!res || !res.ok) { shareSay("Sorry, that didn't send. Please try again in a moment."); return; }
+      notes = [{ name, text }].concat(notes || []); dataSig = "";
+    } else {
+      mine.push({ name, text });
+      try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (err) {}
     }
+
     rememberName(name);
-    if (!res.pending) Memories.addLocal({ id: res.id, name, text, w: picked.w, h: picked.h, src: picked.dataUrl, full: picked.dataUrl });
-    shareSay(res.pending ? `Thank you, ${name} 💗 Your memory will appear once the family has seen it.`
-                         : `Thank you, ${name} 💗 Your memory is now on the page.`);
+    Wall.render();
+    shareSay(pending ? `Thank you, ${name} 💗 Your photo will appear once the family has seen it.`
+                     : `Thank you, ${name} 💗 It's pinned to the wall now.`);
     picked = null; photoInput.value = ""; $("shareMsg").value = "";
     preview.hidden = true; preview.removeAttribute("src"); $("dropHint").hidden = false; $("dropChange").hidden = true;
     for (let i = 0; i < 14; i++) setTimeout(heart, i * 80);
+    if (!pending) setTimeout(() => $("moments").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }), 1200);
   });
 </script>
 </body>
+
 </html>
