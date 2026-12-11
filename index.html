@@ -165,6 +165,20 @@
   body.arrived .countdown, body.arrived .when, body.arrived .local { display: none; }
   .arrived-msg { display: none; margin-top: 40px; font-size: clamp(24px, 3.4vw, 36px); }
   body.arrived .arrived-msg { display: block; }
+  /* after the birth: links to the name reveal and to her first days */
+  .arrived-links { display: none; margin-top: 30px; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  body.arrived .arrived-links { display: flex; }
+  .arrived-links a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 16px 26px; border-radius: 980px; text-decoration: none;
+    font-size: 17px; font-weight: 600; transition: transform .2s, box-shadow .2s;
+  }
+  .arrived-links a:hover { transform: translateY(-2px); }
+  .arrived-links a:active { transform: scale(.97); }
+  .arrived-links .gold { color: #fff; background: linear-gradient(135deg, #e8b46a, #e0708e); box-shadow: 0 14px 30px -14px rgba(224,112,142,.9); }
+  .arrived-links .soft { color: var(--rose); background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 14px 30px -18px rgba(42,29,23,.5); }
+  .arrived-links small { display: block; width: 100%; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  body.arrived .nav-arrived { display: inline; }
+  .nav-arrived { display: none; }
 
   /* ---------- Expanding film ---------- */
   .expand { height: 260vh; position: relative; }
@@ -605,6 +619,7 @@
   <div class="inner">
     <span class="brand">🎀 Little One</span>
     <div>
+      <a class="nav-arrived" href="https://meandbhabi.github.io/HelloEliannaRoci/">Her first days</a>
       <a href="#countdown">Countdown</a>
       <a href="#story">Our story</a>
       <a href="#moments">Moments</a>
@@ -620,7 +635,7 @@
   <div class="hero-in">
     <p class="eyebrow" id="eyebrow">Coming this Tuesday</p>
     <h1>Hello,<br><span class="serif warm">little one.</span></h1>
-    <p class="sub" style="margin-left:auto;margin-right:auto">Our second daughter. Our family's newest chapter.<br>Arriving very, very soon.</p>
+    <p class="sub" id="heroSub" style="margin-left:auto;margin-right:auto">Our second daughter. Our family's newest chapter.<br>Arriving very, very soon.</p>
     <div class="countdown" role="timer" aria-live="polite">
       <div class="tile"><span class="num" id="d">0</span><span class="label">Days</span></div>
       <div class="tile"><span class="num" id="h">00</span><span class="label">Hours</span></div>
@@ -630,6 +645,11 @@
     <p class="when"><strong>Tuesday, December 8, 2026</strong> · around 6:00 PM Manila time</p>
     <p class="local" id="local"></p>
     <p class="arrived-msg"><span class="serif warm">Welcome to the world, baby girl.</span> 💗</p>
+    <div class="arrived-links">
+      <a class="gold" href="https://meandbhabi.github.io/ERSBNameReveal/">✨ Reveal her name</a>
+      <a class="soft" href="https://meandbhabi.github.io/HelloEliannaRoci/">🎀 See her first days →</a>
+      <small>Scratch the golden card to find out what we named her, then follow her first days.</small>
+    </div>
     <p class="scroll-cue">Scroll to meet our family <span>↓</span></p>  </div>
 </header>
 
@@ -882,6 +902,7 @@
       celebrated = true;
       document.body.classList.add("arrived");
       $("eyebrow").textContent = "She's here";
+      $("heroSub").innerHTML = "Our second daughter. Our family's newest chapter.<br>Born Tuesday, December 8, 2026.";
       document.title = "Welcome, baby girl 💗";
       for (let i = 0; i < 60; i++) setTimeout(heart, i * 60);
       setInterval(heart, 600);
